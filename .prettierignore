@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/
+src/world/catalog.ts
+.verification/
+playwright-report/
+test-results/
