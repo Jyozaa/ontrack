@@ -872,3 +872,21 @@ input[type='range']::-moz-range-thumb {
   animation: none !important;
   transition: none !important;
 }
+.scene-host canvas {
+  image-rendering: pixelated;
+}
+.topbar {
+  top: 0.45%;
+  color: #fff5d9;
+  text-shadow: 0 1px 2px #42301f;
+}
+.topbar button {
+  text-shadow: inherit;
+}
+.audio-invitation {
+  bottom: 12.8%;
+}
+.topbar {
+  left: 8.5%;
+  right: 8.5%;
+}

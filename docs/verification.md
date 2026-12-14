@@ -1,59 +1,59 @@
-# Verification
+# Pixel art verification
 
-Verified on 9 December 2026 on an Apple M2 Pro with 16 GiB RAM, Node.js 26.8.1 and Chromium using ANGLE Metal. This record describes measured local checks, not a multi-hour endurance certification.
+Verified on 14 December 2026 using Chromium on an Apple M2 Pro MacBook with 16 GiB unified memory and macOS 27.2.1. Browser plugin was unavailable, so browser automation used the project's Playwright installation.
 
 ## Automated checks
 
-| Check                        | Actual result                                                                                                                                                                                                                                                               |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fresh `npm ci`               | Passed; dependency audit reported zero vulnerabilities.                                                                                                                                                                                                                     |
-| ESLint and strict TypeScript | Passed.                                                                                                                                                                                                                                                                     |
-| Vitest                       | 57 tests across seven files passed. Includes timestamp catch-up/restoration, task operations, audio races, disposal, actual model/animation bounds, rendered-ground raycasts, river orientation, bridge approaches and tunnel occlusion.                                    |
-| Playwright                   | Nine tests passed in 43.0 seconds on Metal. Tasks, persistence, focus completion, stopwatch, audio activation/mixing, weather, quality, reduced motion, keyboard focus, immersive mode, touch layout, postcards, missing-asset recovery and startup visibility are covered. |
-| Runtime asset validation     | 20 self-contained GLBs, 13.94 MiB. Embedded texture dependencies, foliage alpha, bounds and retained animation clips passed.                                                                                                                                                |
-| World validation             | 100 seeds, 10,000 chunks, 16 km per seed, 2,936,902 placements, 9,900 adjacent-chunk checks, 60,000 terrain-boundary samples and 43,560 movement samples. All six biomes covered; zero validation errors.                                                                   |
-| Production build             | Passed. App JavaScript 380.05 kB and Three.js 591.82 kB before HTTP compression; combined gzip about 271 kB. CSS 18.15 kB before gzip.                                                                                                                                      |
-| Production preview smoke     | Built `dist/` was served through Vite preview. Scene loading, timer start and audio activation passed with no browser or network errors.                                                                                                                                    |
+| Check             | Result                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| Strict TypeScript | Passed through `npm run typecheck` and production build                                               |
+| ESLint            | Passed                                                                                                |
+| Vitest            | 45 tests across seven files passed                                                                    |
+| Playwright        | 11 tests passed in 39.1 seconds                                                                       |
+| Asset validation  | 35 transparent PNGs, 2,536,397 bytes                                                                  |
+| World validation  | 100 seeds, 20,000 shared-section comparisons and 20,000 neighbouring headland footprint checks passed |
+| Production build  | Passed. JavaScript 287.76 kB, gzip 91.81 kB. CSS 18.35 kB, gzip 4.75 kB                               |
 
-The world run finished in 55.854 seconds while other checks were running. Validation checks finite generated scenes and sampled movement, not every possible seed or animation pose. The Node 26 test runner emits its experimental localStorage warning; browser storage and fallback behaviour are tested separately.
+The browser flow is app load, scene readiness, productivity and environment interaction, then expected persistence and rendered changes. Checks cover task creation/editing/order/completion, timer wall-clock restoration, session journal, stopwatch, independent audio mixing, preference persistence, mobile dialogs, keyboard navigation, immersive mode, night/rain rendering and actual postcard image content. Renderer-specific checks cover loading retries, single-loop visibility ownership, stationary animation, reduced motion, braking to zero, cache bounds and exact pixel reproduction after 160 streamed seeks.
 
-## Browser inspection
+The former model, mesh and raycast assertions were replaced with sprite ownership, placement footprint, cross-section continuity and raster residency assertions. Productivity and audio tests remain active. Unit tests explicitly verify cancellation, late bitmap completion and repeated disposal.
 
-Twenty-four actual application captures cover loading, initial composition, each biome, station, bridge, passing train, tunnel, rain, fog, golden hour, night, all seven panels, minimal/immersive views and a 390 by 844 mobile viewport. The capture run reported zero console, page or network errors. Mobile checks use touch emulation rather than a physical phone.
+## Visual review
 
-Inspected and corrected:
+Nine application screenshots were inspected individually at native resolution. The nine-second 30 FPS canvas recording was sampled at two-second intervals to review movement. Captures cover stationary and moving scenery, open lake, mountain panorama, forested banks, rocky shore, prominent foreground trees, immersive controls, rain/night and a 390 × 844 viewport.
 
-- The first flat silhouette backdrop became sculpted 3D mountain terrain. Ground cover, foliage colour and seat materials were refined against the reference.
-- Cross-chunk grass and crops now respect neighbouring structures and grazing envelopes.
-- Water coverage and planting share the same terrain and biome rules. River faces were corrected; water sits below the adjacent ground so its endpoints disappear into the banks.
-- Grounding uses the actual terrain triangulation. Independent mesh raycasts caught and corrected a diagonal interpolation error. Rocks receive a small contact embed rather than floating on riverbanks.
-- Rotated chimney smoke stays attached. Bridge approaches meet the deck and terrain within 6 cm in the regression scene.
-- Rain shader compilation was checked on the actual GPU and corrected. Window droplets persist after rain stops.
-- Hidden-tab startup cannot create duplicate render loops. The browser regression verifies no early RAF scheduling and one active loop after loading/resume.
+| Capture                                    | Reviewed result                                                              |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| [Stationary carriage](images/carriage.png) | Mountains dominate, warm trim and cropped seating retain the train setting   |
+| [Open lake](images/open-lake.png)          | Broad water opening with mountain and forest colour sampled into reflections |
+| [Forest](images/forest.png)                | Dense bank and a detailed nearer tree retain distant mountain visibility     |
+| [Mountains](images/mountains.png)          | Contrasting snowy and bare-rock ridgelines, cool distant slopes              |
+| [Rocky shore](images/rocky-shore.png)      | Warm fractured granite, grass shelves and small flowers                      |
+| [Foreground](images/foreground.png)        | Open view between nearby banks                                               |
+| [Rain and night](images/rain.png)          | Cool scene palette, rain outside, wet glass and warm reading light           |
+| [Mobile](images/mobile.png)                | Taller window crop, controls fit and content remains readable                |
+| [Moving journey](images/moving.png)        | Foreground passes faster than mountains, carriage remains fixed              |
 
-Representative unedited captures:
+[Journey recording](images/journey.webm)
 
-![Initial carriage](images/carriage.png)
+The reference comparison and Steam experience assessment are recorded in [design.md](design.md). Iterations addressed an initially flat forest strip, duplicated cloud shapes, matte residue, a clipped mountain endpoint and headland spacing. Final art remains more panoramic and less floral than the supplied alpine illustration. Source formations can become familiar over extended travel.
 
-![Rain on the window](images/rain.png)
+## Rendering measurements
 
-[Mobile capture](images/mobile.png)
+The final development-server run used a 1440 × 900 viewport, device scale factor 2 and balanced quality. The canvas rendered at 960 × 600. Local scene readiness was 220 ms. Two accelerated passes visited 600 positions over 95.68 km. Residency stayed at eight forest tiles and 35 decoded sprite images.
 
-## Measured rendering and residency
+Two minutes of ordinary travel at maximum selectable speed sampled 60 FPS throughout. A separate 300-frame sample measured median 16.7 ms, 95th percentile 16.7 ms and 99th percentile 16.8 ms. Browser and network error lists were empty.
 
-The final performance run used a fresh headless Chromium context, a 1440 by 900 viewport, device scale factor 2 and the balanced renderer cap of 1.3, producing a 1872 by 1170 canvas. Renderer identity was `ANGLE Metal Renderer: Apple M2 Pro`.
+Collected JavaScript heap was 7,726,660 bytes at baseline, 8,079,080 after the first streaming pass and 8,320,684 after the second. Browser allocator and UI activity contribute to this small increase. These measurements establish bounded application tile/image residency during the exercised run. They do not establish a multi-hour heap plateau.
 
-- Two accelerated streaming passes visited 600 positions over 95.68 km. Resident foreground terrain stayed at seven chunks.
-- Two minutes of ordinary continuous movement at the maximum selectable speed produced sampled rolling rates of 59 to 60 FPS.
-- A subsequent 300-frame sample measured median 16.7 ms, 95th percentile 16.7 ms and 99th percentile 16.8 ms. This sample does not include every forced chunk regeneration. Brief post-seek rolling rates were lower, around 54 to 60 FPS.
-- Returning to the same scene after continuous movement reported 188 GPU geometries and 73 textures. After the second streaming pass the counts remained 188 and 73. Collected JavaScript heap changed from 18,605,620 to 18,582,968 bytes. Initial lazy GPU uploads increased cache counts before this plateau.
-- The fresh browser context reached scene readiness in 1.392 seconds against the local development server. This is not an internet download-time measurement.
-- No browser or network errors were recorded during the performance run.
+The earlier 3D documentation reported 59–60 FPS at 1872 × 1170 with 188 geometries and 73 textures. Resolution and rendering workload changed, so the two measurements have different scopes. The new build's JavaScript gzip payload is approximately 92 kB compared with the previous combined approximately 271 kB.
 
-`node scripts/profile-journey.mjs` reproduces the run and writes raw measurements to ignored `.verification/performance.json`. `node scripts/capture-scenes.mjs` writes the capture report and screenshots there. Only representative screenshots are retained in this repository.
+Raw measurements are retained in [performance.json](performance.json). `node scripts/profile-journey.mjs` reproduces the seek and continuous-travel run. `node scripts/capture-scenes.mjs` refreshes captures and the recording.
 
-## Remaining limits
+The production preview passed scene readiness, focus timer start and audio activation with an empty browser/network error list. A twenty-second production sample with audio enabled measured 6.493 seconds of main-thread task time, approximately 32.46% of that thread’s available time. This includes application and browser tasks and measures a single browser thread. It indicates meaningful ongoing CPU work despite smooth frame delivery. Cached sprite reflections reduced the earlier sample of approximately 49.10%. [Production sample](production-smoke.json)
 
-Water uses animated highlights and approximate sky colouring, without real-time object reflections. Rain is a procedural visual model, without full droplet fluid physics. Animals graze and move within reserved bounds rather than use a navigation mesh. Encounter audio comes from continuous stereo ambience, without separately positioned animal or train one-shots. Snow, storms and waterfalls are not exposed.
+## Remaining limitations
 
-Audio loop waveforms, levels, transitions and lifecycle were checked, but a subjective headphone listening session was unavailable. A multi-hour foreground/audio endurance run, physical-phone GPU testing and Safari/Firefox certification remain unverified. No claim of universal 60 FPS or zero possible placement defects is made.
+Reflection perspective and inlet occlusion are approximate. Mountains, groves and clouds use a finite library arranged continuously from seeded cells. Fine sprite art has been cleaned and palette-limited from generated artwork. It has some residual differences in texture between trees, mountains and the carriage.
+
+Weather and night have a smaller authored palette range than afternoon. Wind uses small crown-tip displacements. The window-opening visual is modest. Multi-hour endurance, physical mobile hardware and Safari/Firefox rendering remain unverified. Audio gesture, mixing, restoration and environmental coupling were tested. Subjective headphone listening was unavailable.

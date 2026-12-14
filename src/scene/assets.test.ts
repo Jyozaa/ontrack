@@ -1,107 +1,59 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  Bone,
-  BoxGeometry,
-  Group,
-  Mesh,
-  MeshStandardMaterial,
-  Skeleton,
-  SkinnedMesh,
-  Texture,
-} from 'three';
-import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
-const loader = vi.hoisted(() => ({ loadAsync: vi.fn() }));
-vi.mock('three/addons/loaders/GLTFLoader.js', () => ({
-  GLTFLoader: class {
-    loadAsync = loader.loadAsync;
-  },
-}));
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { AssetLibrary } from './assets';
-import { ASSETS } from '../world/catalog';
-function model() {
-  const scene = new Group(),
-    geometry = new BoxGeometry(),
-    image = { close: vi.fn() },
-    texture = new Texture(image as unknown as TexImageSource),
-    material = new MeshStandardMaterial({ map: texture, normalMap: texture });
-  const mesh = new SkinnedMesh(geometry, material),
-    bone = new Bone();
-  mesh.add(bone);
-  mesh.bind(new Skeleton([bone]));
-  mesh.skeleton.computeBoneTexture();
-  scene.add(mesh, new Mesh(geometry, material));
-  const disposed = { geometry: vi.fn(), material: vi.fn(), texture: vi.fn(), boneTexture: vi.fn() };
-  geometry.addEventListener('dispose', disposed.geometry);
-  material.addEventListener('dispose', disposed.material);
-  texture.addEventListener('dispose', disposed.texture);
-  mesh.skeleton.boneTexture!.addEventListener('dispose', disposed.boneTexture);
-  const gltf = {
-    scene,
-    scenes: [scene],
-    animations: [],
-    cameras: [],
-    asset: { version: '2.0' },
-    userData: {},
-  } as unknown as GLTF;
-  return { gltf, image, disposed };
-}
-describe('asset loading lifecycle', () => {
-  beforeEach(() => {
-    loader.loadAsync.mockReset();
-  });
-  it('deduplicates shared geometry, maps and bitmap disposal across primitives', async () => {
-    const fixture = model();
-    loader.loadAsync.mockResolvedValue(fixture.gltf);
+import { spriteNames } from '../world/catalog';
+afterEach(() => vi.unstubAllGlobals());
+const response = () => new Response(new Blob(['pixels']));
+describe('decoded sprite ownership', () => {
+  it('releases each shared bitmap exactly once across repeated disposal', async () => {
+    vi.stubGlobal('fetch', async () => response());
+    const images = spriteNames.map(() => ({ close: vi.fn() }));
+    let i = 0;
+    vi.stubGlobal('createImageBitmap', async () => images[i++]);
     const library = new AssetLibrary();
-    await library.load(() => {});
-    expect(library.items.size).toBe(Object.keys(ASSETS).length);
+    await library.load(vi.fn());
+    expect(library.size).toBe(images.length);
+    expect(library.get('pine-1')).toBe(library.get('pine-1'));
     library.dispose();
     library.dispose();
-    for (const spy of Object.values(fixture.disposed)) expect(spy).toHaveBeenCalledTimes(1);
-    expect(fixture.image.close).toHaveBeenCalledTimes(1);
-    expect(library.items.size).toBe(0);
+    for (const image of images) expect(image.close).toHaveBeenCalledTimes(1);
+    expect(library.size).toBe(0);
   });
-  it('disposes late model completions after the engine was closed without progress callbacks', async () => {
-    const pending: { resolve: (gltf: GLTF) => void }[] = [];
-    loader.loadAsync.mockImplementation(
-      () => new Promise<GLTF>((resolve) => pending.push({ resolve })),
-    );
+  it('closes late completions without publishing progress after disposal', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal('fetch', async () => {
+      await gate;
+      return response();
+    });
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', async () => ({ close }));
     const library = new AssetLibrary(),
       progress = vi.fn();
-    const loading = library.load(progress);
+    const promise = library.load(progress);
     library.dispose();
-    const fixtures = pending.map(() => model());
-    pending.forEach((entry, index) => entry.resolve(fixtures[index].gltf));
-    await loading;
-    expect(library.items.size).toBe(0);
+    release();
+    await promise;
+    expect(close).toHaveBeenCalledTimes(spriteNames.length);
     expect(progress).not.toHaveBeenCalled();
-    for (const fixture of fixtures) {
-      expect(fixture.image.close).toHaveBeenCalledTimes(1);
-      expect(fixture.disposed.boneTexture).toHaveBeenCalledTimes(1);
-      expect(fixture.disposed.geometry).toHaveBeenCalledTimes(1);
-    }
+    expect(library.size).toBe(0);
     await expect(library.load(progress)).rejects.toThrow('closed');
   });
-  it('releases already loaded and late assets when one request fails', async () => {
-    const early = model(),
-      late = model();
-    let resolveLate!: (gltf: GLTF) => void;
-    loader.loadAsync
-      .mockResolvedValue(early.gltf)
-      .mockImplementationOnce(() => Promise.reject(Error('Missing model')))
-      .mockImplementationOnce(
-        () =>
-          new Promise<GLTF>((resolve) => {
-            resolveLate = resolve;
-          }),
-      );
+  it('cleans up decoded sprites and in-flight siblings on a failed request', async () => {
+    let reject!: () => void;
+    const gate = new Promise<Response>((_, r) => {
+      reject = () => r(Error('lost sprite'));
+    });
+    vi.stubGlobal('fetch', async (url: string) => (url.endsWith('pine-1.png') ? gate : response()));
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', async () => ({ close }));
     const library = new AssetLibrary();
-    const loading = library.load(() => {});
-    await expect(loading).rejects.toThrow('Missing model');
-    resolveLate(late.gltf);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(library.items.size).toBe(0);
-    expect(early.image.close).toHaveBeenCalledTimes(1);
-    expect(late.image.close).toHaveBeenCalledTimes(1);
+    const loading = library.load(vi.fn());
+    await vi.waitFor(() => expect(library.size).toBe(spriteNames.length - 1));
+    reject();
+    await expect(loading).rejects.toThrow('lost sprite');
+    expect(close).toHaveBeenCalledTimes(spriteNames.length - 1);
+    expect(library.size).toBe(0);
   });
 });

@@ -2,112 +2,67 @@ import { chromium } from '@playwright/test';
 import fs from 'node:fs/promises';
 const output = '.verification/screenshots';
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({
-  headless: true,
-  args:
-    process.platform === 'darwin'
-      ? ['--use-angle=metal', '--enable-gpu']
-      : ['--use-angle=swiftshader', '--enable-webgl'],
-});
+const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: 1,
 });
-const page = await context.newPage();
-const errors = [];
-const metrics = [];
+const page = await context.newPage(),
+  errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => {
   if (m.type() === 'error') errors.push(m.text());
 });
 page.on('response', (r) => {
-  if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`);
+  if (r.status() >= 400) errors.push(r.url());
 });
 await page.addInitScript(() =>
-  localStorage.setItem(
-    'ontrack.preferences',
-    JSON.stringify({
-      seed: 42,
-      position: 0,
-      speed: 0,
-      hour: 14.5,
-      weather: 'clear',
-      quality: 'balanced',
-      reducedMotion: false,
-      view: 'standard',
-    }),
-  ),
+  localStorage.setItem('ontrack.preferences', JSON.stringify({ seed: 42, position: 0, speed: 0 })),
 );
-await page.goto('http://127.0.0.1:5173/');
-await page.screenshot({ path: `${output}/loading.png` });
+await page.goto('http://127.0.0.1:5173');
 await page.locator('.app:not(.is-loading)').waitFor();
-await page.waitForTimeout(1800);
-async function capture(name) {
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${output}/${name}.png` });
-  const raw = await page.locator('.scene-host').getAttribute('data-metrics');
-  metrics.push({ name, ...JSON.parse(raw ?? '{}') });
-  console.log(name);
+await page.waitForTimeout(1550);
+async function shot(name, settings, delay = 160) {
+  await page.evaluate((p) => window.__ontrack.set(p), settings);
+  await page.waitForTimeout(delay);
+  await page.screenshot({ path: output + '/' + name + '.png' });
 }
-async function set(patch) {
-  await page.evaluate((patch) => window.__ontrack.set(patch), patch);
-  await page.waitForTimeout(1600);
-}
-await capture('initial');
-for (const [name, position] of [
-  ['farmland', 1330],
-  ['village', 2580],
-  ['station', 2730],
-  ['woodland', 3830],
-  ['lakeside', 5080],
-  ['mountains', 6330],
-  ['tunnel', 6900],
-  ['passing-train', 0],
-]) {
-  if (name === 'passing-train')
-    await page.evaluate(async () => {
-      const { hash } = await import('/src/world/generation.ts');
-      for (let block = 0; block < 10; block++)
-        if (hash(block, 41, 42) > 0.28) {
-          window.__ontrack.set({ position: block * 2000 + 760 + hash(block, 40, 42) * 540 + 15 });
-          break;
-        }
-    });
-  else await set({ position });
-  await capture(name);
-}
-await set({ position: 0, weather: 'rain' });
-await page.waitForTimeout(9000);
-await capture('rain');
-await set({ weather: 'fog' });
-await page.waitForTimeout(9000);
-await capture('fog');
-await set({ weather: 'clear', hour: 17.5 });
-await page.waitForTimeout(14000);
-await capture('golden');
-await set({ hour: 23, readingLight: true, position: 2580 });
-await page.waitForTimeout(16000);
-await capture('night');
-await set({ hour: 14.5, readingLight: false, position: 0 });
-await page.waitForTimeout(16000);
-for (const panel of ['Focus', 'Tasks', 'Sound', 'Journey', 'Weather', 'Journal', 'Settings']) {
-  await page.getByRole('button', { name: panel, exact: true }).click();
-  await capture(`panel-${panel.toLowerCase()}`);
-  await page.getByRole('button', { name: 'Close panel', exact: true }).click();
-}
-await set({ view: 'minimal' });
-await capture('minimal');
-await set({ view: 'immersive' });
-await page.waitForTimeout(4100);
-await capture('immersive');
-await set({ view: 'standard' });
+await shot('carriage', {});
+await shot('open-lake', { position: 1000, view: 'immersive' }, 4000);
+await shot('rocky-shore', { position: 140 });
+await shot('mountains', { position: 2700 });
+await shot('forest', { position: 546 });
+await shot('foreground', { position: 1250 });
+await shot('rain', { view: 'standard', weather: 'rain', hour: 0, readingLight: true }, 14500);
 await page.setViewportSize({ width: 390, height: 844 });
-await capture('mobile');
-await page.getByRole('button', { name: 'Weather', exact: true }).click();
-await capture('mobile-weather');
-await fs.writeFile(
-  '.verification/capture-report.json',
-  JSON.stringify({ date: new Date().toISOString(), metrics, errors }, null, 2),
-);
+await shot('mobile', { weather: 'clear', hour: 14.5, readingLight: false, position: 30 }, 14500);
+await page.setViewportSize({ width: 1280, height: 800 });
+await shot('moving', { speed: 8, position: 470, view: 'immersive' }, 4000);
+// Capture the composed canvas directly at its logical pixel resolution.
+const recording = await page.locator('canvas').evaluate(async (canvas) => {
+  const stream = canvas.captureStream(30);
+  const recorder = new MediaRecorder(stream, {
+    mimeType: 'video/webm;codecs=vp9',
+    videoBitsPerSecond: 4200000,
+  });
+  const chunks = [];
+  recorder.ondataavailable = (e) => chunks.push(e.data);
+  const stopped = new Promise((resolve) => {
+    recorder.onstop = resolve;
+  });
+  recorder.start();
+  await new Promise((resolve) => setTimeout(resolve, 9000));
+  recorder.stop();
+  await stopped;
+  stream.getTracks().forEach((track) => track.stop());
+  const blob = new Blob(chunks, { type: 'video/webm' });
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.readAsDataURL(blob);
+  });
+});
+await fs.writeFile('.verification/journey.webm', Buffer.from(recording, 'base64'));
 await browser.close();
+console.log({ output, errors });
 if (errors.length) process.exitCode = 1;

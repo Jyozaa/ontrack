@@ -11,8 +11,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "assets": "node scripts/prepare-assets.mjs",
-    "assets:validate": "node scripts/validate-assets.mjs",
+    "assets:validate": "tsx scripts/validate-assets.mjs",
     "audio:prepare": "node scripts/prepare-audio.mjs",
     "validate:world": "tsx scripts/validate-world.ts",
     "format": "prettier --write src scripts tests docs README.md *.ts *.js *.json index.html"
@@ -20,17 +19,13 @@
   "dependencies": {
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "three": "^0.182.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
-    "@gltf-transform/core": "^4.2.1",
-    "@gltf-transform/functions": "^4.2.1",
     "@playwright/test": "^1.57.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "@types/three": "^0.182.0",
     "@vitejs/plugin-react": "^5.1.0",
     "eslint": "^9.39.0",
     "prettier": "^3.10.2",

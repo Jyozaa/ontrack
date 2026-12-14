@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import * as THREE from 'three';
 import { Atmosphere, environmentTargets } from './atmosphere';
 import type { Preferences, Weather } from '../state/preferences';
 
@@ -78,46 +77,32 @@ describe('environment targets', () => {
   });
 });
 
-describe('resolved atmosphere without a WebGL renderer', () => {
-  it('retains nonzero ambient light and a visible horizon at night in every weather mode', () => {
-    const atmosphere = new Atmosphere(new THREE.Scene());
-    try {
-      for (const weather of weatherModes) {
-        settle(atmosphere, preferences({ hour: 0, weather }));
-        expect(atmosphere.night).toBeGreaterThan(0.99);
-        expect(atmosphere.hemi.intensity).toBeGreaterThan(0.6);
-        expect(atmosphere.sun.intensity).toBeGreaterThan(0.05);
-        const horizon = (atmosphere.sky.material as THREE.ShaderMaterial).uniforms.horizon
-          .value as THREE.Color;
-        expect(Math.max(horizon.r, horizon.g, horizon.b)).toBeGreaterThan(0.1);
-        expect(atmosphere.fog.density).toBeGreaterThan(0);
-        expect(atmosphere.fog.density).toBeLessThan(0.02);
-      }
-    } finally {
-      atmosphere.dispose();
+describe('pixel scene lighting', () => {
+  it('settles to the night palette in every weather mode', () => {
+    for (const weather of weatherModes) {
+      const atmosphere = new Atmosphere();
+      settle(atmosphere, preferences({ hour: 0, weather }));
+      expect(atmosphere.night).toBeGreaterThan(0.99);
+      expect(atmosphere.golden).toBeLessThan(0.01);
     }
   });
-
   it('smooths rapid weather changes and leaves glass wet after rain stops', () => {
-    const atmosphere = new Atmosphere(new THREE.Scene());
-    try {
-      const rain = preferences({ weather: 'rain' });
-      atmosphere.update(rain, 1 / 60, 0);
-      expect(atmosphere.rain).toBeGreaterThan(0);
-      expect(atmosphere.rain).toBeLessThan(0.02);
-      expect(atmosphere.fogAmount).toBeLessThan(0.01);
-      settle(atmosphere, rain);
-      const wet = atmosphere.wetness;
-      expect(wet).toBeGreaterThan(0.95);
-      const clear = preferences();
-      atmosphere.update(clear, 1 / 60, 180);
-      expect(atmosphere.wetness).toBeGreaterThan(wet - 0.01);
-      settle(atmosphere, clear, 12);
-      expect(atmosphere.wetness).toBeGreaterThan(atmosphere.rain);
-      settle(atmosphere, clear, 300);
-      expect(atmosphere.wetness).toBeLessThan(0.001);
-    } finally {
-      atmosphere.dispose();
-    }
+    const atmosphere = new Atmosphere();
+
+    const rain = preferences({ weather: 'rain' });
+    atmosphere.update(rain, 1 / 60, 0);
+    expect(atmosphere.rain).toBeGreaterThan(0);
+    expect(atmosphere.rain).toBeLessThan(0.02);
+    expect(atmosphere.fogAmount).toBeLessThan(0.01);
+    settle(atmosphere, rain);
+    const wet = atmosphere.wetness;
+    expect(wet).toBeGreaterThan(0.95);
+    const clear = preferences();
+    atmosphere.update(clear, 1 / 60, 180);
+    expect(atmosphere.wetness).toBeGreaterThan(wet - 0.01);
+    settle(atmosphere, clear, 12);
+    expect(atmosphere.wetness).toBeGreaterThan(atmosphere.rain);
+    settle(atmosphere, clear, 300);
+    expect(atmosphere.wetness).toBeLessThan(0.001);
   });
 });

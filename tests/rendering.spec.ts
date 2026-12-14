@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import sharp from 'sharp';
-test('rain and night shaders render without errors and postcards contain the actual scene', async ({
+import { createHash } from 'node:crypto';
+const fingerprint = (png: string) => createHash('sha256').update(png).digest('hex');
+test('rain and night palettes render without errors and postcards contain the actual scene', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -34,11 +36,11 @@ test('rain and night shaders render without errors and postcards contain the act
   expect(stats.entropy).toBeGreaterThan(2);
   expect(errors).toEqual([]);
 });
-test('a missing model shows a recoverable load error and a retry enters the carriage', async ({
+test('a missing sprite shows a recoverable load error and a retry enters the carriage', async ({
   page,
 }) => {
   let fail = true;
-  await page.route('**/models/tree-1.glb', (route) => (fail ? route.abort() : route.continue()));
+  await page.route('**/alpine/pine-1.png', (route) => (fail ? route.abort() : route.continue()));
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'A moment at the station' })).toBeVisible();
   fail = false;
@@ -46,4 +48,62 @@ test('a missing model shows a recoverable load error and a retry enters the carr
   await page.locator('.app:not(.is-loading)').waitFor();
   await expect(page.getByRole('button', { name: 'Focus', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'A moment at the station' })).toHaveCount(0);
+});
+test('stopped scenery remains alive and the reduced-motion postcard stays still', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'ontrack.preferences',
+      JSON.stringify({ position: 123, speed: 0, reducedMotion: false }),
+    ),
+  );
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  const pixels = () => page.locator('canvas').evaluate((c) => c.toDataURL());
+  const first = await pixels();
+  await page.waitForTimeout(650);
+  expect(await pixels()).not.toBe(first);
+  await expect.poll(() => page.evaluate(() => window.__ontrack?.stats()?.position)).toBe(123);
+  await page.evaluate(() => window.__ontrack!.set({ reducedMotion: true }));
+  await page.waitForTimeout(150);
+  const resting = await pixels();
+  await page.waitForTimeout(350);
+  expect(await pixels()).toBe(resting);
+  await page.evaluate(() => window.__ontrack!.set({ speed: 8 }));
+  await expect
+    .poll(() => page.evaluate(() => window.__ontrack?.stats()?.position))
+    .toBeGreaterThan(123);
+  await page.evaluate(() => window.__ontrack!.set({ speed: 0 }));
+  await expect.poll(() => page.evaluate(() => window.__ontrack?.stats()?.speed)).toBe(0);
+  const stop = await page.evaluate(() => window.__ontrack!.stats()!.position);
+  await page.waitForTimeout(1100);
+  expect(await page.evaluate(() => window.__ontrack!.stats()!.position)).toBe(stop);
+});
+test('streamed raster caches stay bounded and revisiting a section reproduces the pixels', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'ontrack.preferences',
+      JSON.stringify({ position: 55, speed: 0, reducedMotion: true }),
+    ),
+  );
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  await expect.poll(() => page.evaluate(() => window.__ontrack?.stats()?.position)).toBe(55);
+  const output = await page.locator('canvas').evaluate((c) => c.toDataURL());
+  await page.evaluate(async () => {
+    for (let i = 0; i < 160; i++) {
+      window.__ontrack!.set({ position: i * 615 });
+      await new Promise(requestAnimationFrame);
+    }
+    window.__ontrack!.set({ position: 55 });
+    await new Promise(requestAnimationFrame);
+  });
+  expect(fingerprint(await page.locator('canvas').evaluate((c) => c.toDataURL()))).toBe(
+    fingerprint(output),
+  );
+  const stats = await page.evaluate(() => window.__ontrack!.stats()!);
+  expect(stats.chunks).toBeLessThanOrEqual(2 * (Math.ceil(stats.width / 320) + 1));
 });

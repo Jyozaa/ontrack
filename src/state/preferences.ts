@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import type { Biome } from '../world/generation';
 export type Weather = 'clear' | 'overcast' | 'rain' | 'fog';
 export type TimeMode = 'fixed' | 'cycle' | 'local';
 export interface Preferences {
@@ -76,10 +75,6 @@ export const preferences = {
   },
   progress: (position: number, seconds: number) => {
     state = { ...state, position, aboardSeconds: state.aboardSeconds + seconds };
-  },
-  go: (biome: Biome) => {
-    const names = ['meadow', 'farmland', 'village', 'woodland', 'lakeside', 'mountains'];
-    preferences.set({ position: names.indexOf(biome) * 1250 + 80 });
   },
 };
 export function usePreferences() {

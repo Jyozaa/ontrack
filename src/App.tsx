@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { JourneyEngine, type EngineStats } from './scene/engine';
 import { preferences, usePreferences } from './state/preferences';
-import { BIOMES, BIOME_NAMES, regionAt } from './world/generation';
+import { LANDSCAPE } from './world/generation';
 import { audio, AUDIO_LAYERS, type AudioLayer } from './audio/mixer';
 import { ProductivityPanel, TasksPanel, JournalPanel, TimerSummary } from './ui/Productivity';
 type Panel = 'focus' | 'tasks' | 'sounds' | 'journey' | 'weather' | 'settings' | 'journal';
@@ -97,9 +97,7 @@ export default function App() {
             setError(e instanceof Error ? e.message : 'The scenery could not be loaded.');
         });
     } catch {
-      setError(
-        'This browser could not start WebGL. Try a browser with hardware acceleration enabled.',
-      );
+      setError('The browser could not open the drawing surface. Try reloading the carriage.');
     }
     return () => {
       canceled = true;
@@ -228,7 +226,7 @@ export default function App() {
             </span>
             <TimerSummary onClick={() => openPanel('focus')} onChime={completionChime} />
             <button className="journey-caption" onClick={() => openPanel('journey')}>
-              <span>{stats?.biome ?? BIOME_NAMES[regionAt(p.position)]}</span>
+              <span>{LANDSCAPE}</span>
               <ChevronRight size={12} />
             </button>
           </header>
@@ -408,7 +406,7 @@ export default function App() {
                     <div className="route-summary">
                       <Route size={25} strokeWidth={1} />
                       <div>
-                        <strong>{stats?.biome ?? BIOME_NAMES[regionAt(p.position)]}</strong>
+                        <strong>{LANDSCAPE}</strong>
                         <span>
                           {((stats?.position ?? p.position) / 1000).toFixed(1)} km along the line
                         </span>
@@ -438,22 +436,6 @@ export default function App() {
                       {p.speed ? <Pause size={14} /> : <Play size={14} />}{' '}
                       {p.speed ? 'Rest here for a while' : 'Continue the journey'}
                     </button>
-                    <label className="field-label">
-                      Travel to
-                      <select
-                        aria-label="Travel to"
-                        value={regionAt(stats?.position ?? p.position)}
-                        onChange={(e) => {
-                          preferences.go(e.target.value as (typeof BIOMES)[number]);
-                        }}
-                      >
-                        {BIOMES.map((b) => (
-                          <option value={b} key={b}>
-                            {BIOME_NAMES[b]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
                     <form
                       className="seed-form"
                       onSubmit={(e) => {
@@ -643,13 +625,12 @@ export default function App() {
                     </div>
                     {import.meta.env.DEV && (
                       <label className="toggle-field">
-                        <span>Placement diagnostics</span>
+                        <span>Rendering diagnostics</span>
                         <input
                           type="checkbox"
                           checked={debug}
                           onChange={(e) => {
                             setDebug(e.target.checked);
-                            engine.current?.setDebug(e.target.checked);
                           }}
                         />
                       </label>
@@ -664,13 +645,11 @@ export default function App() {
             <output className="diagnostics">
               {stats.fps} fps · {stats.frameMs} ms
               <br />
-              {stats.drawCalls} draws · {(stats.triangles / 1000).toFixed(0)}k triangles
-              <br />
-              {stats.geometries} geometries · {stats.textures} textures
+              {stats.width} × {stats.height} pixels · {stats.sprites} sprite images
               <br />
               {stats.chunks} chunks · {stats.placements} placements
               <br />
-              Seed {p.seed} · {stats.position.toFixed(0)}m · DPR {stats.dpr}
+              Seed {p.seed} · {stats.position.toFixed(0)}m
             </output>
           )}
           {notice && (

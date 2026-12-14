@@ -1,6 +1,6 @@
 # Ontrack
 
-A browser-based ambient train journey, built with React, TypeScript and Three.js. A fixed panoramic window and upholstered seats frame a seeded countryside. The train runs independently of the focus timer.
+An ambient alpine train journey with focus tools, built with React, TypeScript and Canvas 2D. Original pixel sprites form independently moving mountain ranges, forests, rocky shores and water reflections.
 
 ## Run locally
 
@@ -11,26 +11,11 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. Sound starts after selecting **Listen to the journey**. No account or backend is required. Tasks, sessions, route position and preferences stay in this browser's local storage. Returning to the page restores the timer's timestamp, including time spent away.
+Sound starts after selecting **Listen to the journey**. Tasks, sessions, route position, audio levels and preferences stay in local storage. Focus sessions use wall time and restore across reloads.
 
-## The carriage
+The dock opens focus and break timers, stopwatch, unlimited focus, tasks, the sound mixer, journey controls, time and weather, journal and settings. Use **I** for immersive mode, **F** for focus, **M** for sound and **Esc** to reveal controls or close a panel. The journey can decelerate to rest while clouds and water continue moving. Reduced motion stills environmental animation. Postcards save the current composed canvas.
 
-The dock opens the focus timer, tasks, independent sound mixer, route controls, time and weather, journal and settings. Focus, short and long breaks, stopwatch and unlimited sessions support pause, resume and reset. Tasks can be edited, reordered, completed and attached to sessions. The journal records focus time, completed tasks and recent sessions.
-
-The route moves through meadows, farms, villages, woodland, lakes and mountain valleys. Buildings use assembled village modules, with gardens and fences. Grazing animals, windmills, birds, stations, a river bridge, a passing train and a mountain tunnel belong to the landscape. Clear, overcast, rain and fog blend gradually. Choose a fixed time, an accelerated cycle or local time.
-
-Use **I** for immersive mode, **F** for the timer, **M** for sound and **Esc** to close a panel or reveal controls. In immersive mode, move towards the bottom edge, use Tab, or tap the small handle. Settings also offer a minimal view, reduced motion, optional carriage sway and a reading light. **Save a postcard** downloads the actual current scene.
-
-## Build and deploy
-
-```sh
-npm run build
-npm run preview
-```
-
-Deploy the contents of `dist/` to any static HTTPS host. The relative Vite base supports a GitHub Pages project subdirectory. Configure that host's build command as `npm run build` and output directory as `dist`. No API keys or environment variables are needed. The repository includes source art outside `public/`; Vite deploys only the curated runtime assets.
-
-## Verify
+## Build and verify
 
 ```sh
 npm run lint
@@ -41,21 +26,11 @@ npm run validate:world
 npx playwright install chromium
 npm run test:e2e
 npm run build
+npm run preview
 ```
 
-The Playwright configuration starts Vite when needed. Local macOS tests use Metal; CI uses SwiftShader. Set `ONTRACK_SOFTWARE_RENDERING=1` to reproduce software rendering locally. The long world validator covers 100 deterministic seeds, adjacent chunks, terrain seams, full placement bounds and sampled animal movement.
+Deploy the contents of `dist/` to a static HTTPS host. The relative Vite base supports project subdirectories. Runtime artwork and the existing licensed audio are committed. Audio can be regenerated with `npm run audio:prepare`, which requires FFmpeg.
 
-Development settings include a placement-bounds overlay with renderer statistics. The development-only `window.__ontrack` interface provides preference changes and statistics for scripted journey inspection. `node scripts/capture-scenes.mjs` captures the supported scenes and panels. `node scripts/profile-journey.mjs` measures two accelerated 48 km residency passes and two minutes of continuous movement. Their output goes to ignored `.verification/`.
+The development-only `window.__ontrack` interface changes preferences and reports rendering metrics. With the development server running, `node scripts/capture-scenes.mjs` saves screenshots and a nine-second journey recording. `node scripts/profile-journey.mjs` measures bounded residency across 600 seeks and two minutes of continuous travel. Outputs go to `.verification/`.
 
-## Asset preparation
-
-Runtime GLBs and audio are already committed, so conversion is unnecessary for a fresh clone. To regenerate them from the retained source packs:
-
-```sh
-npm run assets
-npm run audio:prepare
-```
-
-Audio preparation requires FFmpeg. Model preparation uses the installed glTF Transform and Sharp packages. The generated catalogue records source paths, actual bounds, textures, licence sources and sampled animation envelopes. No file from the unverified farm-building bundle or Kohi's unverified recordings is distributed by the application.
-
-Read [asset provenance](docs/assets.md), [audio preparation](docs/audio.md), [research decisions](docs/design.md) and [verification](docs/verification.md) for scope, evidence and limitations.
+Read [architecture and references](docs/design.md), [asset provenance](docs/assets.md), [audio](docs/audio.md) and [verification](docs/verification.md). This implementation is on the `pixel-art` branch for artistic review.

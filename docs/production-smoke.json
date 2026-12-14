@@ -1,0 +1,11 @@
+{
+  "productionSmoke": "scene ready, focus timer start, audio activation",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "durationSeconds": 20.00379399999656,
+  "mainThreadTaskSeconds": 6.492996,
+  "mainThreadBusyPercent": 32.45882256136569,
+  "errors": []
+}
