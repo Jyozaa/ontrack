@@ -1,13 +1,95 @@
 import { spriteNames, type SpriteName } from '../world/catalog';
+import { nightColour } from './palette';
 
 export class AssetLibrary {
+  private rasters = new Map<string, HTMLCanvasElement>();
+  private rasterBytes = 0;
+  raster(
+    name: SpriteName,
+    width: number,
+    height: number,
+    night = false,
+    source?: { left: number; top: number; width: number; height: number },
+  ) {
+    const w = Math.max(1, Math.round(width)),
+      h = Math.max(1, Math.round(height));
+    const key = [name, w, h, night, source?.left, source?.top, source?.width, source?.height].join(
+      '/',
+    );
+    const hit = this.rasters.get(key);
+    if (hit) {
+      this.rasters.delete(key);
+      this.rasters.set(key, hit);
+      return hit;
+    }
+    const image = this.painted(name, night);
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.imageSmoothingEnabled = false;
+    if (source)
+      ctx.drawImage(image, source.left, source.top, source.width, source.height, 0, 0, w, h);
+    else ctx.drawImage(image, 0, 0, w, h);
+    this.rasters.set(key, canvas);
+    this.rasterBytes += w * h * 4;
+    while (this.rasterBytes > 24 * 1024 * 1024 && this.rasters.size > 1) {
+      const oldest = this.rasters.entries().next().value!;
+      this.rasterBytes -= oldest[1].width * oldest[1].height * 4;
+      oldest[1].width = 1;
+      this.rasters.delete(oldest[0]);
+    }
+    return canvas;
+  }
+  get rasterMemory() {
+    return this.rasterBytes;
+  }
+  get rasterCount() {
+    return this.rasters.size;
+  }
+  private palettes = new Map<SpriteName, HTMLCanvasElement>();
   private images = new Map<SpriteName, ImageBitmap>();
   private abort = new AbortController();
+  get paletteCount() {
+    return this.palettes.size;
+  }
+  get paletteBytes() {
+    let bytes = 0;
+    for (const c of this.palettes.values()) bytes += c.width * c.height * 4;
+    return bytes;
+  }
   get size() {
     return this.images.size;
   }
   get(name: SpriteName) {
     return this.images.get(name)!;
+  }
+  painted(name: SpriteName, night = false): ImageBitmap | HTMLCanvasElement {
+    const original = this.get(name);
+    if (!night) return original;
+    let canvas = this.palettes.get(name);
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.width = original.width;
+      canvas.height = original.height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+      ctx.drawImage(original, 0, 0);
+      const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < image.data.length; i += 4) {
+        const c = nightColour(
+          image.data[i],
+          image.data[i + 1],
+          image.data[i + 2],
+          name === 'walnut',
+        );
+        image.data[i] = c[0];
+        image.data[i + 1] = c[1];
+        image.data[i + 2] = c[2];
+      }
+      ctx.putImageData(image, 0, 0);
+      this.palettes.set(name, canvas);
+    }
+    return canvas;
   }
   async load(progress: (fraction: number) => void) {
     if (this.abort.signal.aborted) throw new Error('The sprite library is closed.');
@@ -36,5 +118,10 @@ export class AssetLibrary {
     this.abort.abort();
     for (const image of this.images.values()) image.close();
     this.images.clear();
+    for (const canvas of this.palettes.values()) canvas.width = 1;
+    this.palettes.clear();
+    for (const c of this.rasters.values()) c.width = 1;
+    this.rasters.clear();
+    this.rasterBytes = 0;
   }
 }

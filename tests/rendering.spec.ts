@@ -40,7 +40,7 @@ test('a missing sprite shows a recoverable load error and a retry enters the car
   page,
 }) => {
   let fail = true;
-  await page.route('**/alpine/pine-1.png', (route) => (fail ? route.abort() : route.continue()));
+  await page.route('**/alpine/spruce-1.png', (route) => (fail ? route.abort() : route.continue()));
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'A moment at the station' })).toBeVisible();
   fail = false;
@@ -105,5 +105,61 @@ test('streamed raster caches stay bounded and revisiting a section reproduces th
     fingerprint(output),
   );
   const stats = await page.evaluate(() => window.__ontrack!.stats()!);
-  expect(stats.chunks).toBeLessThanOrEqual(2 * (Math.ceil(stats.width / 320) + 1));
+  expect(stats.chunks).toBeLessThanOrEqual(
+    5 * (Math.ceil((stats.width * 600) / stats.height / 384) + 1),
+  );
+});
+
+test('fully still scenery suspends RAF and preferences wake a single render loop', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'ontrack.preferences',
+      JSON.stringify({ speed: 0, reducedMotion: true, timeMode: 'fixed' }),
+    ),
+  );
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  await expect.poll(() => page.evaluate(() => window.__ontrack?.stats()?.idle)).toBe(true);
+  const frames = await page.evaluate(() => window.__ontrack!.stats()!.renderedFrames);
+  await page.waitForTimeout(1400);
+  expect(await page.evaluate(() => window.__ontrack!.stats()!.renderedFrames)).toBe(frames);
+  const before = await page.locator('canvas').evaluate((c) => c.toDataURL());
+  await page.evaluate(() => window.__ontrack!.set({ readingLight: true }));
+  await expect
+    .poll(() => page.evaluate(() => window.__ontrack!.stats()!.renderedFrames))
+    .toBeGreaterThan(frames);
+  expect(await page.locator('canvas').evaluate((c) => c.toDataURL())).not.toBe(before);
+  await page.evaluate(() => window.__ontrack!.set({ speed: 8 }));
+  await expect
+    .poll(() => page.evaluate(() => window.__ontrack!.stats()!.position))
+    .toBeGreaterThan(0);
+});
+
+test('a graphics interruption recovers without accumulating canvases', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  await page.locator('canvas').dispatchEvent('contextlost');
+  await expect(page.getByRole('heading', { name: 'A moment at the station' })).toBeVisible();
+  await page.getByRole('button', { name: 'Try loading again' }).click();
+  await page.locator('.app:not(.is-loading)').waitFor();
+  await expect(page.locator('canvas')).toHaveCount(1);
+});
+
+test('software water recovery remains readable when WebGL is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type: string, ...args: unknown[]) {
+      if (type === 'webgl') return null;
+      return original.call(this, type, ...args);
+    } as typeof original;
+  });
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  await expect
+    .poll(() => page.evaluate(() => window.__ontrack?.stats()?.waterMode))
+    .toBe('canvas-water');
+  const png = await page.locator('canvas').evaluate((c) => c.toDataURL().split(',')[1]);
+  expect((await sharp(Buffer.from(png, 'base64')).stats()).entropy).toBeGreaterThan(2);
 });

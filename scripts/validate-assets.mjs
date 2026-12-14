@@ -10,8 +10,8 @@ for (const file of files) {
   bytes += png.length;
   const meta = await sharp(png).metadata();
   const { channels } = await sharp(png).stats();
-  assert(meta.hasAlpha && meta.width > 20 && meta.height > 20, file);
-  assert.equal(channels[3].min, 0, file);
+  assert(meta.hasAlpha && meta.width > 20 && meta.height >= 8, file);
+  assert.equal(channels[3].min, file.startsWith('grass-') ? 255 : 0, file);
   assert.equal(channels[3].max, 255, file);
 }
 console.log({ sprites: files.length, bytes });

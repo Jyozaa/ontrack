@@ -1,21 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { CHUNK_SIZE, forestSection, ground, WATERLINE } from './generation';
-
-describe('raster terrain continuity', () => {
-  for (const layer of ['hills', 'forest'] as const) {
-    it(layer + ' repaints identical crossing silhouettes on opposite sides of every cut', () => {
-      for (let i = -15; i < 16; i++) {
-        const edge = (i + 1) * CHUNK_SIZE;
-        const crossing = (s: ReturnType<typeof forestSection>[number]) =>
-          s.x - s.width / 2 < edge && s.x + s.width / 2 >= edge;
-        expect(forestSection(i, layer, 42).filter(crossing)).toEqual(
-          forestSection(i + 1, layer, 42).filter(crossing),
+import { bankPlants, shoreline, soilHeight, SECTION } from './terrain';
+describe('shared continuous shorelines', () => {
+  for (const near of [true, false])
+    it('reproduces cut-crossing planting and terrain on both sides of each section', () => {
+      for (let i = -12; i < 12; i++) {
+        const edge = (i + 1) * SECTION;
+        const shared = (p: ReturnType<typeof bankPlants>[number]) => Math.abs(p.x - edge) < 96;
+        expect(bankPlants(i, near, 42).filter(shared)).toEqual(
+          bankPlants(i + 1, near, 42).filter(shared),
         );
         expect(
-          Math.abs(ground(edge - 0.01, layer, 42) - ground(edge + 0.01, layer, 42)),
-        ).toBeLessThanOrEqual(1);
-        expect(ground(edge, layer, 42)).toBeLessThan(WATERLINE);
+          Math.abs(shoreline(edge - 0.01, near, 42) - shoreline(edge + 0.01, near, 42)),
+        ).toBeLessThan(0.02);
+        expect(
+          Math.abs(soilHeight(edge - 0.01, near, 42) - soilHeight(edge + 0.01, near, 42)),
+        ).toBeLessThan(0.03);
       }
     });
-  }
 });

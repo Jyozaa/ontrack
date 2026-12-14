@@ -59,7 +59,7 @@ test('visibility changes while assets load cannot start duplicate rendering loop
     release = resolve;
   });
   let intercepted = false;
-  await page.route('**/alpine/pine-1.png', async (route) => {
+  await page.route('**/alpine/spruce-1.png', async (route) => {
     intercepted = true;
     await blocked;
     await route.continue();

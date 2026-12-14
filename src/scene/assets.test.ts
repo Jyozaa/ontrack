@@ -12,7 +12,7 @@ describe('decoded sprite ownership', () => {
     const library = new AssetLibrary();
     await library.load(vi.fn());
     expect(library.size).toBe(images.length);
-    expect(library.get('pine-1')).toBe(library.get('pine-1'));
+    expect(library.get('spruce-1')).toBe(library.get('spruce-1'));
     library.dispose();
     library.dispose();
     for (const image of images) expect(image.close).toHaveBeenCalledTimes(1);
@@ -45,7 +45,9 @@ describe('decoded sprite ownership', () => {
     const gate = new Promise<Response>((_, r) => {
       reject = () => r(Error('lost sprite'));
     });
-    vi.stubGlobal('fetch', async (url: string) => (url.endsWith('pine-1.png') ? gate : response()));
+    vi.stubGlobal('fetch', async (url: string) =>
+      url.endsWith('spruce-1.png') ? gate : response(),
+    );
     const close = vi.fn();
     vi.stubGlobal('createImageBitmap', async () => ({ close }));
     const library = new AssetLibrary();
@@ -55,5 +57,46 @@ describe('decoded sprite ownership', () => {
     await expect(loading).rejects.toThrow('lost sprite');
     expect(close).toHaveBeenCalledTimes(spriteNames.length - 1);
     expect(library.size).toBe(0);
+  });
+});
+
+describe('shared sprite pixel grid', () => {
+  it('rasterises scenery and carriage sections onto the same integer grid with bounded residency', async () => {
+    const canvases: {
+      width: number;
+      height: number;
+      context: { imageSmoothingEnabled: boolean; drawImage: ReturnType<typeof vi.fn> };
+    }[] = [];
+    vi.stubGlobal('fetch', async () => response());
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 100, height: 200, close: vi.fn() }));
+    vi.stubGlobal('document', {
+      createElement: () => {
+        const canvas = {
+          width: 0,
+          height: 0,
+          context: { imageSmoothingEnabled: true, drawImage: vi.fn() },
+          getContext() {
+            return this.context;
+          },
+        };
+        canvases.push(canvas);
+        return canvas;
+      },
+    });
+    const library = new AssetLibrary();
+    await library.load(vi.fn());
+    const first = library.raster('spruce-1', 83.4, 151.7);
+    expect(first.width).toBe(83);
+    expect(first.height).toBe(152);
+    expect(library.raster('spruce-1', 83.4, 151.7)).toBe(first);
+    expect(canvases[0].context.imageSmoothingEnabled).toBe(false);
+    library.raster('walnut', 83.4, 151.7, false, { left: 0, top: 0, width: 40, height: 200 });
+    expect(canvases[1].width).toBe(83);
+    expect(canvases[1].height).toBe(152);
+    for (let i = 0; i < 30; i++) library.raster('green-1', 1000 + i, 500);
+    expect(library.rasterMemory).toBeLessThanOrEqual(24 * 1024 * 1024);
+    library.dispose();
+    expect(library.rasterMemory).toBe(0);
+    for (const c of canvases) expect(c.width).toBe(1);
   });
 });

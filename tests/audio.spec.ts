@@ -95,7 +95,17 @@ test('weather, time, quality, reduced motion and immersive keyboard controls rem
   await page.getByRole('button', { name: 'Day', exact: true }).click();
   await page.getByRole('button', { name: 'Fog', exact: true }).click();
   await panel(page, 'Settings');
-  await page.getByLabel('Graphics quality', { exact: true }).selectOption('low');
+  const graphics = page.getByLabel('Graphics quality', { exact: true });
+  if (await graphics.isEnabled()) await graphics.selectOption('low');
+  else {
+    await expect(graphics).toHaveValue('low');
+    await expect
+      .poll(() => page.evaluate(() => window.__ontrack?.stats()?.waterMode))
+      .toBe('canvas-water');
+    await expect(
+      page.getByText('Reduced resolution while software graphics are active.'),
+    ).toBeVisible();
+  }
   await page.getByRole('checkbox', { name: 'Reduce environmental motion', exact: false }).check();
   await expect(
     page.getByRole('checkbox', { name: 'Gentle carriage sway', exact: true }),

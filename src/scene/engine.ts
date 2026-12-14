@@ -6,6 +6,8 @@ import { Scenery } from './scenery';
 import { preferences } from '../state/preferences';
 import { audio } from '../audio/mixer';
 import { HEIGHT, trainSpeed } from '../world/generation';
+import { displaySize } from './camera';
+import { environmentTargets } from './atmosphere';
 export interface EngineStats {
   fps: number;
   frameMs: number;
@@ -20,6 +22,14 @@ export interface EngineStats {
   night: number;
   rain: number;
   wetness: number;
+  renderedFrames: number;
+  idle: boolean;
+  waterMode: string;
+  canvasBytes: number;
+  cachedCanvases: number;
+  paletteCount: number;
+  rasterBytes: number;
+  rasterCount: number;
 }
 declare global {
   interface Window {
@@ -51,6 +61,9 @@ export class JourneyEngine {
   private interval = 0;
   private frames = 0;
   private width = 1;
+  private idleTimer = 0;
+  private renderedFrames = 0;
+  private idle = false;
   private lastStats: EngineStats | null = null;
   constructor(
     private host: HTMLElement,
@@ -70,33 +83,79 @@ export class JourneyEngine {
         this.savedPosition = this.position = p.position;
       }
       this.resize();
+      this.wake();
     });
     document.addEventListener('visibilitychange', this.visibility);
     window.addEventListener('pagehide', this.save);
+    window.addEventListener('resize', this.resized);
     this.canvas.addEventListener('contextlost', this.lost);
     this.resize();
-    if (import.meta.env.DEV)
+    if (import.meta.env.DEV || import.meta.env.MODE === 'benchmark')
       window.__ontrack = {
         get: preferences.get,
         set: preferences.set,
         stats: () => this.lastStats,
       };
   }
+  private resized = () => this.resize();
   private resize() {
     const w = this.host.clientWidth,
       h = this.host.clientHeight;
     if (!w || !h) return;
     this.width = Math.min(3000, Math.max(1, Math.round((w / h) * HEIGHT)));
-    const quality = preferences.get().quality;
-    const scale = quality === 'high' ? 1.3 : quality === 'low' ? 0.85 : 1;
-    const bw = Math.round(this.width * scale),
-      bh = Math.round(HEIGHT * scale);
-    if (bw === this.canvas.width && bh === this.canvas.height) return;
-    this.canvas.width = bw;
-    this.canvas.height = bh;
-    this.ctx.setTransform(bw / this.width, 0, 0, bh / HEIGHT, 0, 0);
+    const target = displaySize(
+      w,
+      h,
+      devicePixelRatio,
+      this.scenery.waterMode === 'canvas-water' ? 'low' : preferences.get().quality,
+    );
+    if (target.width === this.canvas.width && target.height === this.canvas.height) return;
+    this.canvas.width = target.width;
+    this.canvas.height = target.height;
+    this.width = target.width / target.scale;
+    this.ctx.setTransform(target.scale, 0, 0, target.scale, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
+    this.wake();
   }
+  private wake = () => {
+    clearTimeout(this.idleTimer);
+    this.idle = false;
+    if (this.ready && !this.disposed && !document.hidden) {
+      cancelAnimationFrame(this.raf);
+      this.raf = requestAnimationFrame(this.frame);
+    }
+  };
+  private settled() {
+    const p = preferences.get(),
+      a = this.atmosphere,
+      target = environmentTargets(a.hour, p.weather);
+    let diff = Math.abs(a.hour - p.hour);
+    diff = Math.min(diff, 24 - diff);
+    return (
+      p.reducedMotion &&
+      this.speed === 0 &&
+      p.speed === 0 &&
+      p.timeMode === 'fixed' &&
+      diff < 0.0001 &&
+      Math.abs(a.rain - target.rain) < 0.0001 &&
+      Math.abs(a.cloud - target.cloud) < 0.0001 &&
+      Math.abs(a.fogAmount - target.fog) < 0.0001 &&
+      Math.abs(a.night - target.night) < 0.0001 &&
+      Math.abs(a.wetness - a.rain) < 0.0001
+    );
+  }
+  private rest = () => {
+    if (this.disposed || document.hidden) return;
+    this.idle = true;
+    this.aboard += 1;
+    if (this.aboard >= 10) this.save();
+    if (this.lastStats && !this.lastStats.idle) {
+      this.lastStats = { ...this.lastStats, idle: true, fps: 0 };
+      this.onStats(this.lastStats);
+    }
+    this.idleTimer = window.setTimeout(this.rest, 1000);
+  };
+
   async start(progress: (n: number) => void) {
     await this.art.load(progress);
     if (this.disposed) return;
@@ -107,6 +166,7 @@ export class JourneyEngine {
   }
   private lost = (event: Event) => {
     event.preventDefault();
+    this.save();
     this.ready = false;
     cancelAnimationFrame(this.raf);
     this.host.dispatchEvent(
@@ -123,6 +183,7 @@ export class JourneyEngine {
   };
   private visibility = () => {
     cancelAnimationFrame(this.raf);
+    clearTimeout(this.idleTimer);
     this.last = 0;
     if (document.hidden) {
       if (this.ready) this.save();
@@ -161,7 +222,7 @@ export class JourneyEngine {
     );
     const sway =
       p.carriageMotion && !p.reducedMotion && this.speed > 0
-        ? Math.round(Math.sin(this.elapsed * 0.76) * Math.min(1, this.speed / 8))
+        ? Math.sin(this.elapsed * 0.76) * Math.min(0.18, this.speed / 80)
         : 0;
     this.carriage.draw(
       this.ctx,
@@ -171,11 +232,20 @@ export class JourneyEngine {
       sway,
       p.windowOpen,
     );
+    this.renderedFrames++;
     this.frames++;
     this.interval += raw;
-    if (this.interval >= 1) {
+    if (this.interval >= 1 || this.lastStats === null || this.settled()) {
       const a = this.atmosphere;
       this.lastStats = {
+        canvasBytes: this.scenery.canvasBytes + this.art.paletteBytes,
+        cachedCanvases: this.scenery.cachedCanvases,
+        paletteCount: this.art.paletteCount,
+        rasterBytes: this.art.rasterMemory,
+        rasterCount: this.art.rasterCount,
+        renderedFrames: this.renderedFrames,
+        idle: this.idle,
+        waterMode: this.scenery.waterMode,
         width: this.canvas.width,
         height: this.canvas.height,
         sprites: this.art.size,
@@ -201,7 +271,11 @@ export class JourneyEngine {
       });
     }
     if (this.aboard >= 10) this.save();
-    this.raf = requestAnimationFrame(this.frame);
+    if (this.settled()) {
+      this.last = 0;
+      this.idle = true;
+      this.idleTimer = window.setTimeout(this.rest, 1000);
+    } else this.raf = requestAnimationFrame(this.frame);
   };
   async postcard() {
     const blob = await new Promise<Blob | null>((resolve) =>
@@ -218,17 +292,19 @@ export class JourneyEngine {
   dispose() {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
+    clearTimeout(this.idleTimer);
     if (this.ready) this.save();
     this.unsubscribe();
     this.observer.disconnect();
     document.removeEventListener('visibilitychange', this.visibility);
     window.removeEventListener('pagehide', this.save);
+    window.removeEventListener('resize', this.resized);
     this.canvas.removeEventListener('contextlost', this.lost);
     this.art.dispose();
     this.scenery.dispose();
     this.carriage.dispose();
     this.canvas.remove();
     this.canvas.width = 1;
-    if (import.meta.env.DEV) delete window.__ontrack;
+    if (import.meta.env.DEV || import.meta.env.MODE === 'benchmark') delete window.__ontrack;
   }
 }

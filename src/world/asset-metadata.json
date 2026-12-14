@@ -1,0 +1,266 @@
+{
+  "alpine-red": {
+    "width": 36,
+    "height": 21,
+    "anchorX": 0.5,
+    "footWidth": -0.9722
+  },
+  "bank-1": {
+    "width": 400,
+    "height": 85,
+    "anchorX": 0.4614,
+    "footWidth": 0.9975
+  },
+  "bank-2": {
+    "width": 400,
+    "height": 72,
+    "anchorX": 0.5079,
+    "footWidth": 0.9925
+  },
+  "bank-3": {
+    "width": 400,
+    "height": 87,
+    "anchorX": 0.4646,
+    "footWidth": 0.9975
+  },
+  "bank-4": {
+    "width": 400,
+    "height": 76,
+    "anchorX": 0.4724,
+    "footWidth": 0.9975
+  },
+  "branch": {
+    "width": 46,
+    "height": 22,
+    "anchorX": 0,
+    "footWidth": 0.0217
+  },
+  "buttercups": {
+    "width": 36,
+    "height": 34,
+    "anchorX": 0.2639,
+    "footWidth": 0.0556
+  },
+  "cloud-1": {
+    "width": 330,
+    "height": 117,
+    "anchorX": 0.4306,
+    "footWidth": 0.5697
+  },
+  "cloud-2": {
+    "width": 330,
+    "height": 113,
+    "anchorX": 0.478,
+    "footWidth": 0.7636
+  },
+  "cloud-3": {
+    "width": 260,
+    "height": 162,
+    "anchorX": 0.4975,
+    "footWidth": 1
+  },
+  "cloud-4": {
+    "width": 260,
+    "height": 151,
+    "anchorX": 0.4716,
+    "footWidth": 0.1808
+  },
+  "cloud-5": {
+    "width": 260,
+    "height": 53,
+    "anchorX": 0.4335,
+    "footWidth": 0.4692
+  },
+  "cloud-6": {
+    "width": 260,
+    "height": 74,
+    "anchorX": 0.4546,
+    "footWidth": 0.6962
+  },
+  "cloud-7": {
+    "width": 260,
+    "height": 86,
+    "anchorX": 0.2826,
+    "footWidth": 0.4269
+  },
+  "cloud-8": {
+    "width": 260,
+    "height": 100,
+    "anchorX": 0.4907,
+    "footWidth": 0.2577
+  },
+  "crags": {
+    "width": 1010,
+    "height": 263,
+    "anchorX": 0.4974,
+    "footWidth": 0.9891
+  },
+  "daisies": {
+    "width": 36,
+    "height": 47,
+    "anchorX": 0.3472,
+    "footWidth": 0.0556
+  },
+  "fern": {
+    "width": 46,
+    "height": 38,
+    "anchorX": 0.2065,
+    "footWidth": 0.087
+  },
+  "fir-1": {
+    "width": 164,
+    "height": 260,
+    "anchorX": 0.5132,
+    "footWidth": 0.3354
+  },
+  "fir-2": {
+    "width": 164,
+    "height": 276,
+    "anchorX": 0.4306,
+    "footWidth": 0.3659
+  },
+  "fir-3": {
+    "width": 164,
+    "height": 239,
+    "anchorX": 0.5154,
+    "footWidth": 0.3598
+  },
+  "fir-4": {
+    "width": 164,
+    "height": 269,
+    "anchorX": 0.4654,
+    "footWidth": 0.3476
+  },
+  "glacier": {
+    "width": 950,
+    "height": 135,
+    "anchorX": 0.4992,
+    "footWidth": 1
+  },
+  "grass-1": {
+    "width": 64,
+    "height": 18,
+    "anchorX": 0.4922,
+    "footWidth": 1
+  },
+  "grass-2": {
+    "width": 64,
+    "height": 18,
+    "anchorX": 0.4922,
+    "footWidth": 1
+  },
+  "green-1": {
+    "width": 1050,
+    "height": 310,
+    "anchorX": 0.5008,
+    "footWidth": 1
+  },
+  "green-2": {
+    "width": 1050,
+    "height": 263,
+    "anchorX": 0.4995,
+    "footWidth": 1
+  },
+  "grove-1": {
+    "width": 640,
+    "height": 108,
+    "anchorX": 0.4287,
+    "footWidth": 0.9969
+  },
+  "grove-2": {
+    "width": 640,
+    "height": 104,
+    "anchorX": 0.4595,
+    "footWidth": 0.8484
+  },
+  "massif": {
+    "width": 1030,
+    "height": 291,
+    "anchorX": 0.4995,
+    "footWidth": 0.9932
+  },
+  "reeds": {
+    "width": 46,
+    "height": 47,
+    "anchorX": 0.2826,
+    "footWidth": 0.0217
+  },
+  "ridge": {
+    "width": 940,
+    "height": 257,
+    "anchorX": 0.4994,
+    "footWidth": 0.9596
+  },
+  "rowan": {
+    "width": 119,
+    "height": 100,
+    "anchorX": 0.4706,
+    "footWidth": 0.2101
+  },
+  "slope-1": {
+    "width": 730,
+    "height": 128,
+    "anchorX": 0.4982,
+    "footWidth": 1
+  },
+  "slope-2": {
+    "width": 720,
+    "height": 150,
+    "anchorX": 0.499,
+    "footWidth": 1
+  },
+  "spruce-1": {
+    "width": 155,
+    "height": 418,
+    "anchorX": 0.3798,
+    "footWidth": 0.7097
+  },
+  "spruce-2": {
+    "width": 155,
+    "height": 400,
+    "anchorX": 0.4297,
+    "footWidth": 0.8581
+  },
+  "spruce-3": {
+    "width": 155,
+    "height": 378,
+    "anchorX": 0.4358,
+    "footWidth": 0.4968
+  },
+  "spruce-4": {
+    "width": 155,
+    "height": 416,
+    "anchorX": 0.4485,
+    "footWidth": 0.5871
+  },
+  "terrain-1": {
+    "width": 650,
+    "height": 214,
+    "anchorX": 0.4992,
+    "footWidth": 1
+  },
+  "terrain-2": {
+    "width": 650,
+    "height": 192,
+    "anchorX": 0.4992,
+    "footWidth": 1
+  },
+  "walnut": {
+    "width": 1000,
+    "height": 667,
+    "anchorX": 0.4995,
+    "footWidth": 1
+  },
+  "wildflowers": {
+    "width": 36,
+    "height": 28,
+    "anchorX": 0.406,
+    "footWidth": 0.3611
+  },
+  "willow": {
+    "width": 119,
+    "height": 97,
+    "anchorX": 0.4573,
+    "footWidth": 0.1765
+  }
+}

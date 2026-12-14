@@ -14,7 +14,8 @@
     "assets:validate": "tsx scripts/validate-assets.mjs",
     "audio:prepare": "node scripts/prepare-audio.mjs",
     "validate:world": "tsx scripts/validate-world.ts",
-    "format": "prettier --write src scripts tests docs README.md *.ts *.js *.json index.html"
+    "format": "prettier --write src scripts tests docs README.md *.ts *.js *.json index.html",
+    "assets:prepare": "node scripts/prepare-refinement-assets.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.562.0",

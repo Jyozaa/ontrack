@@ -564,7 +564,8 @@ export default function App() {
                       Graphics
                       <select
                         aria-label="Graphics quality"
-                        value={p.quality}
+                        value={stats?.waterMode === 'canvas-water' ? 'low' : p.quality}
+                        disabled={stats?.waterMode === 'canvas-water'}
                         onChange={(e) =>
                           preferences.set({ quality: e.target.value as typeof p.quality })
                         }
@@ -573,6 +574,9 @@ export default function App() {
                         <option value="balanced">Balanced</option>
                         <option value="high">More detail</option>
                       </select>
+                      {stats?.waterMode === 'canvas-water' && (
+                        <small>Reduced resolution while software graphics are active.</small>
+                      )}
                     </label>
                     <label className="field-label">
                       Viewing mode

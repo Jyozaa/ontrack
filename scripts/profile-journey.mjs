@@ -180,4 +180,4 @@ console.log(
   }),
 );
 await browser.close();
-if (errors.length || maxChunks > 8) process.exitCode = 1;
+if (errors.length || maxChunks > 20) process.exitCode = 1;

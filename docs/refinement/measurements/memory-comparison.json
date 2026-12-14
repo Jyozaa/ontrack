@@ -1,0 +1,112 @@
+[
+  {
+    "phase": "before",
+    "audio": true,
+    "warmSeeks": 150,
+    "seconds": 20.003929999998945,
+    "mainThreadPercent": 13.72625779034492,
+    "browserProcessCpuPercent": 34.95829569489779,
+    "initial": {
+      "collectedHeapBytes": 7693680,
+      "rendererRssBytes": 284360704,
+      "stats": {
+        "width": 960,
+        "height": 600,
+        "sprites": 35,
+        "chunks": 8,
+        "placements": 40,
+        "position": 125.71149704000014,
+        "speed": 20,
+        "night": 0,
+        "rain": 0,
+        "hour": 14.5,
+        "wetness": 0,
+        "fps": 60,
+        "frameMs": 16.67
+      }
+    },
+    "final": {
+      "collectedHeapBytes": 7740548,
+      "rendererRssBytes": 290193408,
+      "stats": {
+        "width": 960,
+        "height": 600,
+        "sprites": 35,
+        "chunks": 8,
+        "placements": 41,
+        "position": 511.69749703999935,
+        "speed": 20,
+        "night": 0,
+        "rain": 0,
+        "hour": 14.5,
+        "wetness": 0,
+        "fps": 60,
+        "frameMs": 16.67
+      }
+    },
+    "errors": []
+  },
+  {
+    "phase": "after",
+    "audio": true,
+    "warmSeeks": 150,
+    "seconds": 20.003863000005367,
+    "mainThreadPercent": 11.147216915049865,
+    "browserProcessCpuPercent": 54.26092950145224,
+    "initial": {
+      "collectedHeapBytes": 7975516,
+      "rendererRssBytes": 508674048,
+      "stats": {
+        "canvasBytes": 119135232,
+        "cachedCanvases": 19,
+        "paletteCount": 0,
+        "rasterBytes": 24352384,
+        "rasterCount": 249,
+        "renderedFrames": 1032,
+        "idle": false,
+        "waterMode": "webgl-water",
+        "width": 2880,
+        "height": 1800,
+        "sprites": 44,
+        "chunks": 17,
+        "placements": 311,
+        "position": 124.72150822800006,
+        "speed": 20,
+        "night": 0,
+        "rain": 0,
+        "hour": 14.5,
+        "wetness": 0,
+        "fps": 60,
+        "frameMs": 16.67
+      }
+    },
+    "final": {
+      "collectedHeapBytes": 8040436,
+      "rendererRssBytes": 432521216,
+      "stats": {
+        "canvasBytes": 120669696,
+        "cachedCanvases": 19,
+        "paletteCount": 0,
+        "rasterBytes": 24708864,
+        "rasterCount": 340,
+        "renderedFrames": 2191,
+        "idle": false,
+        "waterMode": "webgl-water",
+        "width": 2880,
+        "height": 1800,
+        "sprites": 44,
+        "chunks": 17,
+        "placements": 327,
+        "position": 511.0395082279997,
+        "speed": 20,
+        "night": 0,
+        "rain": 0,
+        "hour": 14.5,
+        "wetness": 0,
+        "fps": 60,
+        "frameMs": 16.67
+      }
+    },
+    "errors": []
+  }
+]
