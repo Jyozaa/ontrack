@@ -1,6 +1,6 @@
 # Ontrack
 
-An ambient alpine train journey with focus tools, built with React, TypeScript and Canvas 2D, with a small WebGL water pass. Original pixel artwork shares one displayed pixel grid across mountains, forests, rocky shores, plants and the dark walnut carriage.
+An ambient alpine train journey with focus tools, built with React, TypeScript and Canvas 2D, with a small WebGL water pass. Original pixel artwork shares one displayed pixel grid across mountains, forests, rocky shores, plants and the smoked oak carriage.
 
 ## Run locally
 
@@ -33,6 +33,6 @@ Deploy the contents of `dist/` to a static HTTPS host. The relative Vite base su
 
 Balanced graphics use native backing pixels through DPR 3. Software graphics use a lower resolution Canvas water fallback. Every asset is rasterised onto the same logical art grid before compositing, preserving crisp pixels at different source resolutions.
 
-The development and benchmark-only `window.__ontrack` interface changes preferences and reports rendering metrics. `npm run assets:prepare` rebuilds the refinement artwork from the committed source sheets. Browser verification scripts and their server setup are documented in [verification](docs/verification.md). Outputs go to `.verification/`.
+The development and benchmark-only `window.__ontrack` interface changes preferences and reports rendering metrics. `npm run assets:prepare` rebuilds the refinement artwork from the committed source sheets. Browser verification scripts and their server setup are documented in [current refinement report](docs/compartment-refinement.md). Outputs go to `.verification/`.
 
-Read [architecture](docs/design.md), [refinement and references](docs/refinement.md), [asset provenance](docs/assets.md), [audio](docs/audio.md) and [verification](docs/verification.md). This implementation is on the `pixel-art` branch for artistic review.
+Read [architecture](docs/design.md), [current refinement and comparisons](docs/compartment-refinement.md), [asset provenance](docs/assets.md), [audio](docs/audio.md) and [verification](docs/compartment-refinement.md#checks-and-measurements). This implementation is on the `pixel-art` branch for artistic review.

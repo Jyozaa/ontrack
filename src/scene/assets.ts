@@ -2,6 +2,50 @@ import { spriteNames, type SpriteName } from '../world/catalog';
 import { nightColour } from './palette';
 
 export class AssetLibrary {
+  private projections = new Map<string, HTMLCanvasElement>();
+  private projectionBytes = 0;
+  private projectionLimit = 32 * 1024 * 1024;
+  get projectedMemory() {
+    return this.projectionBytes;
+  }
+  get projectedCount() {
+    return this.projections.size;
+  }
+  projected(name: SpriteName, width: number, height: number, scale: number, night = false) {
+    const w = Math.max(1, Math.round(width)),
+      h = Math.max(1, Math.round(height)),
+      pw = Math.max(1, Math.round(w * scale)),
+      ph = Math.max(1, Math.round(h * scale));
+    const key = [name, w, h, pw, ph, night].join('/');
+    const hit = this.projections.get(key);
+    if (hit) {
+      this.projections.delete(key);
+      this.projections.set(key, hit);
+      return hit;
+    }
+    const logical = this.raster(name, w, h, night),
+      image = document.createElement('canvas');
+    image.width = pw;
+    image.height = ph;
+    const ctx = image.getContext('2d', { willReadFrequently: true })!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(logical, 0, 0, pw, ph);
+    const bytes = pw * ph * 4;
+    if (bytes > this.projectionLimit) return image;
+    this.projections.set(key, image);
+    this.projectionBytes += bytes;
+    while (this.projectionBytes > this.projectionLimit) {
+      const oldest = this.projections.entries().next().value!;
+      this.projectionBytes -= oldest[1].width * oldest[1].height * 4;
+      oldest[1].width = 1;
+      this.projections.delete(oldest[0]);
+    }
+    return image;
+  }
+  releaseProjection(image: HTMLCanvasElement) {
+    if (image.width * image.height * 4 > this.projectionLimit) image.width = 1;
+  }
+
   private rasters = new Map<string, HTMLCanvasElement>();
   private rasterBytes = 0;
   raster(
@@ -80,7 +124,13 @@ export class AssetLibrary {
           image.data[i],
           image.data[i + 1],
           image.data[i + 2],
-          name === 'walnut',
+          name.startsWith('wood-')
+            ? 'wood'
+            : name === 'seat-taupe'
+              ? 'fabric'
+              : name === 'brass-latch'
+                ? 'brass'
+                : 'landscape',
         );
         image.data[i] = c[0];
         image.data[i + 1] = c[1];
@@ -123,5 +173,8 @@ export class AssetLibrary {
     for (const c of this.rasters.values()) c.width = 1;
     this.rasters.clear();
     this.rasterBytes = 0;
+    for (const image of this.projections.values()) image.width = 1;
+    this.projections.clear();
+    this.projectionBytes = 0;
   }
 }

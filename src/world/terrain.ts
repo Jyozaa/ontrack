@@ -15,6 +15,9 @@ export function shoreline(x: number, near: boolean, seed: number) {
     return 595 - 146 * smooth(0.24, 0.81, c.forest) - 38 * field(x, 410, 321, seed) + 24 * c.open;
   return 355 + 43 * field(x, 820, 322, seed) + 20 * field(x, 205, 323, seed) - 22 * c.cliff;
 }
+export function rasterShoreline(x: number, near: boolean, seed: number) {
+  return Math.ceil(shoreline(Math.floor(x), near, seed));
+}
 export function soilHeight(x: number, near: boolean, seed: number) {
   const edge = shoreline(x, near, seed);
   return near ? edge + 18 : edge - 24 - 50 * field(x, 420, 324, seed);
@@ -42,7 +45,10 @@ export function bankPlants(index: number, near: boolean, seed: number): Plant[] 
     const y = near ? edge + 18 + r(3) * 55 : upper + (edge - upper) * (0.48 + r(3) * 0.42);
     const slope = Math.abs(shoreline(x + 12, near, seed) - shoreline(x - 12, near, seed)) / 24;
     if (
-      r(2) < (near ? smooth(0.35, 0.85, region.forest) * 0.33 : 0.28 + region.forest * 0.65) &&
+      r(2) <
+        (near
+          ? smooth(0.35, 0.85, region.forest) * 0.33
+          : (0.28 + region.forest * 0.65) * (0.5 + field(x, 230, 332, seed) * 0.75)) &&
       slope < 0.7
     ) {
       plants.push({
@@ -65,14 +71,17 @@ export function bankPlants(index: number, near: boolean, seed: number): Plant[] 
         variant: Math.floor(r(9) * 4),
         phase: 0,
       });
-    if (near && r(10) < 0.74)
+    if (
+      near &&
+      r(10) < 0.12 + 0.82 * smooth(0.14, 0.57, field(x, 160, 330, seed) * field(x, 420, 331, seed))
+    )
       plants.push({
         id: i * 10 + 2,
         x: x + 7,
         y: edge + 11 + r(11) * 32,
         height: 9 + r(12) * 11,
         kind: 'flower',
-        variant: Math.floor(r(13) * 4),
+        variant: r(13) < 0.4 ? 0 : r(13) < 0.8 ? 1 : r(13) < 0.94 ? 3 : 2,
         phase: r(14) * 6.28,
       });
     if (near && i % 4 === 0)
@@ -90,7 +99,7 @@ export function bankPlants(index: number, near: boolean, seed: number): Plant[] 
         id: i * 10 + 4,
         x,
         y: edge + 56,
-        height: 70 + r(17) * 40,
+        height: 38 + r(17) * 24,
         kind: 'terrain',
         variant: i % 2 === 0 ? 0 : 1,
         phase: 0,
@@ -115,6 +124,17 @@ export function bankPlants(index: number, near: boolean, seed: number): Plant[] 
         variant: r(20) > 0.5 ? 0 : 1,
         phase: r(21) * 6.28,
       });
+  }
+  for (const p of plants) {
+    if (p.kind !== 'terrain') continue;
+    const m = metadata[plantAsset(p)],
+      height = Math.round(p.height),
+      width = Math.round((height * m.width) / m.height);
+    for (const [u, v] of m.contacts) {
+      const worldX = p.x + (u - m.anchorX) * width;
+      p.y = Math.max(p.y, rasterShoreline(worldX, true, seed) + 4 + height * (1 - v));
+    }
+    p.y = Math.ceil(p.y);
   }
   const rocks = plants.filter((p) => p.kind === 'rock' || p.kind === 'terrain');
   const accepted = plants.filter((p) => {
@@ -172,7 +192,7 @@ export function footprint(p: Plant) {
   return {
     left: p.x - width * meta.footWidth * 0.5,
     right: p.x + width * meta.footWidth * 0.5,
-    top: p.y - p.height * 0.08,
+    top: p.y - p.height * (p.kind === 'terrain' || p.kind === 'rock' ? 0.28 : 0.08),
     bottom: p.y,
   };
 }

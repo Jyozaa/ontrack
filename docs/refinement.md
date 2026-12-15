@@ -1,5 +1,7 @@
 # Alpine refinement
 
+> Historical report for the implementation ending at `18e4d94`. See [the compartment and scenery refinement](compartment-refinement.md) for the current architecture, artwork and measurements.
+
 Work continues from commit `2951d75` on `pixel-art`. The remote was fetched before editing and contained no subsequent implementation commits. The baseline was run in Chromium and recorded at slow, default and maximum speed, in portrait and laptop viewports, and while stationary. An archived copy of that commit served the matched comparisons throughout refinement. Captures, measured outcomes and reproduction commands are indexed in [verification.md](verification.md).
 
 ## Motion diagnosis and correction

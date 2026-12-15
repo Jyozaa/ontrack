@@ -1,3 +1,4 @@
+import { drawBirds } from './birds';
 import { AssetLibrary } from './assets';
 import { clouds, type SpriteName } from '../world/catalog';
 import { hash, HEIGHT } from '../world/generation';
@@ -14,6 +15,7 @@ import { surface } from './surface';
 import { Lake } from './water';
 import metadata from '../world/asset-metadata.json';
 import type { Atmosphere } from './atmosphere';
+const BLEED = 2;
 type Layer = 'mist' | 'peaks' | 'hills' | 'shore' | 'near';
 interface Tile {
   day: HTMLCanvasElement;
@@ -23,8 +25,12 @@ interface Tile {
   layer: Layer;
   count: number;
   top: number;
+  sourceLeft: number;
+  coreWidth: number;
+  herbs: Plant[];
 }
 export class Scenery {
+  birdCount = 0;
   private cache = new Map<string, Tile>();
   private portrait = false;
   private seed = NaN;
@@ -69,11 +75,18 @@ export class Scenery {
     h: number,
     night: boolean,
   ) {
-    const image = this.art.raster(name, w, h, night);
-    const scale = ctx.getTransform().a;
-    const left = Math.round((x - image.width / 2) * scale) / scale;
-    const top = Math.round((y - image.height) * scale) / scale;
-    ctx.drawImage(image, left, top, image.width, image.height);
+    const transform = ctx.getTransform(),
+      scale = transform.a;
+    const logicalWidth = Math.max(1, Math.round(w)),
+      logicalHeight = Math.max(1, Math.round(h));
+    const image = this.art.projected(name, logicalWidth, logicalHeight, scale, night);
+    const left = Math.round((x - logicalWidth / 2) * scale + transform.e),
+      top = Math.round((y - logicalHeight) * scale + transform.f);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(image, left, top);
+    ctx.restore();
+    this.art.releaseProjection(image);
   }
   private plant(ctx: CanvasRenderingContext2D, p: Plant, night: boolean) {
     const name = plantAsset(p);
@@ -89,68 +102,112 @@ export class Scenery {
       night,
     );
   }
-  private bank(ctx: CanvasRenderingContext2D, index: number, near: boolean, night: boolean) {
-    const start = index * SECTION;
-    // Illustrated turf shares its palette and pixel structure with the outcrops.
-    // The pattern origin remains in world space at every section boundary.
-    ctx.beginPath();
-    for (let x = start; x <= start + SECTION; x++) {
-      const y = near ? shoreline(x, true, this.seed) : soilHeight(x, false, this.seed);
-      if (x === start) ctx.moveTo(x, Math.ceil(y));
-      else ctx.lineTo(x, Math.ceil(y));
+  private profile(
+    ctx: CanvasRenderingContext2D,
+    start: number,
+    end: number,
+    upper: (x: number) => number,
+    lower: (x: number) => number,
+  ) {
+    const t = ctx.getTransform(),
+      path = new Path2D();
+    for (let x = start; x < end; x++) {
+      const left = Math.round(x * t.a + t.e),
+        right = Math.round((x + 1) * t.a + t.e);
+      const top = Math.round(Math.ceil(upper(x)) * t.d + t.f),
+        bottom = Math.round(Math.ceil(lower(x)) * t.d + t.f);
+      path.rect(left, top, right - left, bottom - top);
     }
-    for (let x = start + SECTION; x >= start; x--) {
-      const y = near ? HEIGHT : shoreline(x, false, this.seed);
-      ctx.lineTo(x, Math.ceil(y));
-    }
-    ctx.closePath();
-    ctx.fillStyle = ctx.createPattern(
-      this.art.painted(near ? 'grass-1' : 'grass-2', night),
-      'repeat',
-    )!;
-    ctx.fill();
+    return path;
+  }
+  private turf(
+    ctx: CanvasRenderingContext2D,
+    path: Path2D,
+    name: 'grass-1' | 'grass-2',
+    night: boolean,
+  ) {
+    const transform = ctx.getTransform(),
+      pattern = ctx.createPattern(this.art.painted(name, night), 'repeat')!;
+    pattern.setTransform(transform);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = pattern;
+    ctx.fill(path);
+    ctx.restore();
+  }
+  private bank(
+    ctx: CanvasRenderingContext2D,
+    index: number,
+    near: boolean,
+    night: boolean,
+    span = SECTION,
+  ) {
+    const start = index * SECTION - BLEED,
+      end = index * SECTION + span + BLEED;
+    const edge = (x: number) => shoreline(x, near, this.seed);
+    this.turf(
+      ctx,
+      this.profile(
+        ctx,
+        start,
+        end,
+        (x) => (near ? edge(x) : soilHeight(x, false, this.seed)),
+        (x) => (near ? HEIGHT : edge(x)),
+      ),
+      near ? 'grass-1' : 'grass-2',
+      night,
+    );
     if (!near) {
-      ctx.strokeStyle = night ? '#425d57' : '#91a78b';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = start; x <= start + SECTION; x++) {
-        const y = Math.ceil(shoreline(x, false, this.seed));
-        if (x === start) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-    if (!near) {
-      for (
-        let cell = Math.floor(start / 190) - 2;
-        cell <= Math.ceil((start + SECTION) / 190) + 2;
-        cell++
-      ) {
+      const clip = this.profile(ctx, start, end, () => 0, edge),
+        transform = ctx.getTransform();
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clip(clip);
+      ctx.setTransform(transform);
+      for (let cell = Math.floor(start / 190) - 2; cell <= Math.ceil(end / 190) + 2; cell++) {
         const r = hash(cell, 811, this.seed),
           x = cell * 190 + (r - 0.5) * 90;
-        const y = shoreline(x, false, this.seed) - 13;
+        const width = Math.round(250 + r * 100);
+        let y = 0;
+        for (let gx = x - width / 2; gx <= x + width / 2; gx += 8)
+          y = Math.max(y, shoreline(gx, false, this.seed));
+        y += 6;
         this.sprite(
           ctx,
           cell % 2 ? 'grove-1' : 'grove-2',
           Math.round(x),
           Math.round(y),
-          Math.round(250 + r * 100),
-          Math.round(47 + r * 31),
+          width,
+          Math.round(65 + r * 31),
           night,
         );
       }
+      ctx.restore();
+      // Buried image bases never define a visible forest or water boundary.
+      this.turf(
+        ctx,
+        this.profile(ctx, start, end, (x) => edge(x) - 12, edge),
+        'grass-2',
+        night,
+      );
     }
     const plants = bankPlants(index, near, this.seed);
-    for (const p of plants) this.plant(ctx, p, night);
+    for (const p of plants) if (!near || !this.movingHerb(p)) this.plant(ctx, p, night);
     return plants.length;
   }
-  private distant(ctx: CanvasRenderingContext2D, index: number, layer: Layer, night: boolean) {
+  private distant(
+    ctx: CanvasRenderingContext2D,
+    index: number,
+    layer: Layer,
+    night: boolean,
+    span = SECTION,
+  ) {
     const spacing =
       (layer === 'mist' ? 950 : layer === 'peaks' ? 780 : 435) * (this.portrait ? 0.63 : 1);
     const start = index * SECTION;
     for (
       let i = Math.floor(start / spacing) - 2;
-      i <= Math.ceil((start + SECTION) / spacing) + 2;
+      i <= Math.ceil((start + span) / spacing) + 2;
       i++
     ) {
       const r = hash(i, layer === 'mist' ? 701 : layer === 'peaks' ? 702 : 703, this.seed);
@@ -165,11 +222,23 @@ export class Scenery {
         const variants: SpriteName[] =
           layer === 'mist'
             ? ['ridge', 'glacier', 'green-1', 'green-2']
-            : ['green-1', 'massif', 'green-2', 'crags', 'green-1', 'green-2'];
+            : [
+                'green-1',
+                (['massif', 'crags', 'glacier', 'ridge'] as const)[
+                  Math.floor(hash(Math.floor(i / 6), 741, this.seed) * 4)
+                ],
+                'green-2',
+                (['crags', 'ridge', 'massif', 'glacier'] as const)[
+                  Math.floor(hash(Math.floor(i / 6), 742, this.seed) * 4)
+                ],
+                'green-1',
+                'green-2',
+              ];
         name = variants[((i % variants.length) + variants.length) % variants.length];
         width = spacing * (1.4 + r * 0.35);
         height = (layer === 'mist' ? 180 : 203) + r * 69;
-        bottom = layer === 'mist' ? 329 : 354;
+        bottom = (layer === 'mist' ? 329 : 354) + Math.round((hash(i, 743, this.seed) - 0.5) * 12);
+        if (layer === 'peaks' && ((i % 6) + 6) % 6 === 5) height = 180 + r * 45;
       }
       this.sprite(
         ctx,
@@ -186,8 +255,10 @@ export class Scenery {
     const key = layer + '/' + index;
     let tile = this.cache.get(key);
     if (tile) return tile;
-    const origin = Math.round(index * SECTION * this.scale);
-    const end = Math.round((index + 1) * SECTION * this.scale);
+    const coreOrigin = Math.round(index * SECTION * this.scale);
+    const origin = Math.round((index * SECTION - BLEED) * this.scale);
+    const end = Math.round(((index + 1) * SECTION + BLEED) * this.scale);
+    const coreEnd = Math.round((index + 1) * SECTION * this.scale);
     const bounds = {
       mist: [20, 340],
       peaks: [20, 365],
@@ -222,6 +293,14 @@ export class Scenery {
       index,
       layer,
       top,
+      sourceLeft: coreOrigin - origin,
+      coreWidth: coreEnd - coreOrigin,
+      herbs:
+        layer === 'near'
+          ? bankPlants(index, true, this.seed).filter(
+              (p) => this.movingHerb(p) && p.x >= index * SECTION && p.x < (index + 1) * SECTION,
+            )
+          : [],
     };
     this.cache.set(key, tile);
     return tile;
@@ -242,11 +321,31 @@ export class Scenery {
       this.used.add(layer + '/' + i);
       const tile = this.tile(i, layer);
       const x = Math.round(i * SECTION * this.scale) - Math.round(left * this.scale);
-      ctx.drawImage(tile.day, x, tile.top);
+      ctx.drawImage(
+        tile.day,
+        tile.sourceLeft,
+        0,
+        tile.coreWidth,
+        tile.day.height,
+        x,
+        tile.top,
+        tile.coreWidth,
+        tile.day.height,
+      );
       if (night > 0.002) {
         ctx.globalAlpha = night;
         tile.night ??= tile.nightPaint();
-        ctx.drawImage(tile.night, x, tile.top);
+        ctx.drawImage(
+          tile.night,
+          tile.sourceLeft,
+          0,
+          tile.coreWidth,
+          tile.night.height,
+          x,
+          tile.top,
+          tile.coreWidth,
+          tile.night.height,
+        );
         ctx.globalAlpha = 1;
       }
     }
@@ -338,6 +437,9 @@ export class Scenery {
     };
     fog(0.48);
     this.layer(paint, 'peaks', pos, width, a.night);
+    this.birdCount = motion
+      ? drawBirds(paint, this.art, width, clock, seed, a.night, a.rain, false)
+      : 0;
     fog(0.34);
     this.layer(paint, 'hills', pos, width, a.night);
     fog(0.23);
@@ -349,9 +451,10 @@ export class Scenery {
     ctx.restore();
     const near = cameraOffset(pos, depthRates.near, width, scale);
     this.lake.draw(ctx, paint.canvas, scale, far, near, clock, seed, a.night, a.rain);
-    if (motion) this.birds(ctx, width, clock, a.night);
+    if (motion)
+      this.birdCount += drawBirds(ctx, this.art, width, clock, seed, a.night, a.rain, true);
     this.layer(ctx, 'near', pos, width, a.night);
-    if (motion) this.foliage(ctx, near, width, clock, a.night);
+    this.herbs(ctx, near, clock, a.night, motion);
     for (const [key, tile] of this.cache)
       if (!this.used.has(key)) {
         tile.day.width = 1;
@@ -359,42 +462,48 @@ export class Scenery {
         this.cache.delete(key);
       }
   }
-  private birds(ctx: CanvasRenderingContext2D, width: number, t: number, night: number) {
-    if (night > 0.5) return;
-    const period = Math.floor(t / 130),
-      r = hash(period, 920, this.seed);
-    const local = t - period * 130 - (14 + r * 79),
-      duration = 9 + r * 7;
-    if (local < 0 || local > duration) return;
-    const x = (local / duration) * (width + 50) - 25;
-    ctx.fillStyle = '#4c6871';
-    for (let i = 0; i < 2 + Math.floor(r * 3); i++) {
-      const bx = x - i * 9,
-        by = 123 + r * 27 + i * 3 + Math.sin(t * 0.7 + i) * 1.2;
-      ctx.fillRect(bx, by, 1.2, 0.5);
-      ctx.fillRect(bx - 1.5, by + Math.sin(t * 4 + i) * 0.7, 1.5, 0.5);
-      ctx.fillRect(bx + 1.2, by + Math.sin(t * 4 + i) * 0.7, 1.5, 0.5);
-    }
+  private movingHerb(p: Plant) {
+    return ['flower', 'reed', 'fern'].includes(p.kind) && hash(p.id, 1080, this.seed) > 0.68;
   }
-  private foliage(
+  private herbs(
     ctx: CanvasRenderingContext2D,
     left: number,
-    width: number,
     t: number,
     night: number,
+    motion: boolean,
   ) {
-    // An occasional tiny highlight changes within an outer foliage cluster.
-    // The silhouette, trunk and roots stay fixed in the cached terrain layer.
-    ctx.fillStyle = night > 0.5 ? '#456052' : '#a4ad68';
-    ctx.globalAlpha = 0.24;
-    for (let i = Math.floor(left / 46); i <= Math.ceil((left + width) / 46); i++) {
-      const phase = hash(i, 410, this.seed) * 6.28;
-      if (Math.sin(t * 0.4 + phase) < 0.91) continue;
-      const x = (i + 0.45) * 46 - left,
-        y = shoreline(x + left, true, this.seed) + 12;
-      ctx.fillRect(x, y, 1, 1);
+    const scale = ctx.getTransform().a;
+    for (const tile of this.cache.values()) {
+      if (tile.layer !== 'near' || !this.used.has('near/' + tile.index)) continue;
+      for (const p of tile.herbs) {
+        const name = plantAsset(p),
+          source = this.art.get(name),
+          width = Math.round((p.height * source.width) / source.height),
+          height = Math.round(p.height);
+        const rootX = Math.round((p.x - left) * scale) / scale,
+          rootY = Math.round(p.y * scale) / scale;
+        ctx.save();
+        ctx.translate(rootX, rootY);
+        ctx.transform(
+          1,
+          0,
+          motion ? Math.sin(t * (0.31 + hash(p.id, 1081, this.seed) * 0.14) + p.phase) * 0.018 : 0,
+          1,
+          0,
+          0,
+        );
+        for (const variant of [false, true]) {
+          if (variant && night <= 0.002) continue;
+          ctx.globalAlpha = variant ? night : 1;
+          ctx.drawImage(
+            this.art.raster(name, width, height, variant),
+            -Math.round(metadata[name].anchorX * width),
+            -height,
+          );
+        }
+        ctx.restore();
+      }
     }
-    ctx.globalAlpha = 1;
   }
   private clear() {
     for (const tile of this.cache.values()) {

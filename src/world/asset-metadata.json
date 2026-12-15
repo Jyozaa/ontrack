@@ -2,265 +2,772 @@
   "alpine-red": {
     "width": 36,
     "height": 21,
-    "anchorX": 0.5,
-    "footWidth": -0.9722
+    "contacts": [],
+    "anchorX": 0.1389,
+    "footWidth": 0.0278
   },
   "bank-1": {
     "width": 400,
     "height": 85,
-    "anchorX": 0.4614,
-    "footWidth": 0.9975
+    "contacts": [],
+    "anchorX": 0.4907,
+    "footWidth": 1
   },
   "bank-2": {
     "width": 400,
     "height": 72,
-    "anchorX": 0.5079,
-    "footWidth": 0.9925
+    "contacts": [],
+    "anchorX": 0.5011,
+    "footWidth": 1
   },
   "bank-3": {
     "width": 400,
     "height": 87,
-    "anchorX": 0.4646,
-    "footWidth": 0.9975
+    "contacts": [],
+    "anchorX": 0.5039,
+    "footWidth": 1
   },
   "bank-4": {
     "width": 400,
     "height": 76,
-    "anchorX": 0.4724,
+    "contacts": [],
+    "anchorX": 0.4935,
     "footWidth": 0.9975
+  },
+  "bird-flight": {
+    "width": 80,
+    "height": 12,
+    "contacts": [],
+    "anchorX": 0.9187,
+    "footWidth": 0.025
   },
   "branch": {
     "width": 46,
     "height": 22,
-    "anchorX": 0,
-    "footWidth": 0.0217
+    "contacts": [],
+    "anchorX": 0.0163,
+    "footWidth": 0.0652
+  },
+  "brass-latch": {
+    "width": 52,
+    "height": 18,
+    "contacts": [],
+    "anchorX": 0.5,
+    "footWidth": 1
   },
   "buttercups": {
     "width": 36,
     "height": 34,
+    "contacts": [],
     "anchorX": 0.2639,
-    "footWidth": 0.0556
+    "footWidth": 0.1667
   },
   "cloud-1": {
     "width": 330,
     "height": 117,
-    "anchorX": 0.4306,
-    "footWidth": 0.5697
+    "contacts": [],
+    "anchorX": 0.4366,
+    "footWidth": 0.8606
   },
   "cloud-2": {
     "width": 330,
     "height": 113,
-    "anchorX": 0.478,
-    "footWidth": 0.7636
+    "contacts": [],
+    "anchorX": 0.5019,
+    "footWidth": 0.8333
   },
   "cloud-3": {
     "width": 260,
     "height": 162,
-    "anchorX": 0.4975,
+    "contacts": [],
+    "anchorX": 0.4972,
     "footWidth": 1
   },
   "cloud-4": {
     "width": 260,
     "height": 151,
-    "anchorX": 0.4716,
-    "footWidth": 0.1808
+    "contacts": [],
+    "anchorX": 0.4931,
+    "footWidth": 0.5231
   },
   "cloud-5": {
     "width": 260,
     "height": 53,
-    "anchorX": 0.4335,
-    "footWidth": 0.4692
+    "contacts": [],
+    "anchorX": 0.4218,
+    "footWidth": 0.4769
   },
   "cloud-6": {
     "width": 260,
     "height": 74,
-    "anchorX": 0.4546,
-    "footWidth": 0.6962
+    "contacts": [],
+    "anchorX": 0.4538,
+    "footWidth": 0.9038
   },
   "cloud-7": {
     "width": 260,
     "height": 86,
-    "anchorX": 0.2826,
-    "footWidth": 0.4269
+    "contacts": [],
+    "anchorX": 0.2547,
+    "footWidth": 0.4423
   },
   "cloud-8": {
     "width": 260,
     "height": 100,
-    "anchorX": 0.4907,
-    "footWidth": 0.2577
+    "contacts": [],
+    "anchorX": 0.5067,
+    "footWidth": 0.6577
   },
   "crags": {
     "width": 1010,
     "height": 263,
-    "anchorX": 0.4974,
+    "contacts": [],
+    "anchorX": 0.5015,
     "footWidth": 0.9891
   },
   "daisies": {
     "width": 36,
     "height": 47,
+    "contacts": [],
     "anchorX": 0.3472,
     "footWidth": 0.0556
   },
   "fern": {
     "width": 46,
     "height": 38,
-    "anchorX": 0.2065,
-    "footWidth": 0.087
+    "contacts": [],
+    "anchorX": 0.3569,
+    "footWidth": 0.6739
   },
   "fir-1": {
     "width": 164,
     "height": 260,
-    "anchorX": 0.5132,
+    "contacts": [],
+    "anchorX": 0.5092,
     "footWidth": 0.3354
   },
   "fir-2": {
     "width": 164,
     "height": 276,
-    "anchorX": 0.4306,
+    "contacts": [],
+    "anchorX": 0.4394,
     "footWidth": 0.3659
   },
   "fir-3": {
     "width": 164,
     "height": 239,
-    "anchorX": 0.5154,
+    "contacts": [],
+    "anchorX": 0.5164,
     "footWidth": 0.3598
   },
   "fir-4": {
     "width": 164,
     "height": 269,
-    "anchorX": 0.4654,
+    "contacts": [],
+    "anchorX": 0.4679,
     "footWidth": 0.3476
   },
   "glacier": {
     "width": 950,
     "height": 135,
-    "anchorX": 0.4992,
+    "contacts": [],
+    "anchorX": 0.4983,
     "footWidth": 1
   },
   "grass-1": {
     "width": 64,
     "height": 18,
+    "contacts": [],
     "anchorX": 0.4922,
     "footWidth": 1
   },
   "grass-2": {
     "width": 64,
     "height": 18,
+    "contacts": [],
     "anchorX": 0.4922,
     "footWidth": 1
   },
   "green-1": {
     "width": 1050,
     "height": 310,
-    "anchorX": 0.5008,
+    "contacts": [],
+    "anchorX": 0.5003,
     "footWidth": 1
   },
   "green-2": {
     "width": 1050,
     "height": 263,
+    "contacts": [],
     "anchorX": 0.4995,
     "footWidth": 1
   },
   "grove-1": {
     "width": 640,
     "height": 108,
-    "anchorX": 0.4287,
+    "contacts": [],
+    "anchorX": 0.4639,
     "footWidth": 0.9969
   },
   "grove-2": {
     "width": 640,
     "height": 104,
-    "anchorX": 0.4595,
-    "footWidth": 0.8484
+    "contacts": [],
+    "anchorX": 0.4777,
+    "footWidth": 0.9656
   },
   "massif": {
     "width": 1030,
     "height": 291,
-    "anchorX": 0.4995,
-    "footWidth": 0.9932
+    "contacts": [],
+    "anchorX": 0.4993,
+    "footWidth": 1
   },
   "reeds": {
     "width": 46,
     "height": 47,
-    "anchorX": 0.2826,
-    "footWidth": 0.0217
+    "contacts": [],
+    "anchorX": 0.7391,
+    "footWidth": 0.7174
   },
   "ridge": {
     "width": 940,
     "height": 257,
+    "contacts": [],
     "anchorX": 0.4994,
-    "footWidth": 0.9596
+    "footWidth": 0.9989
   },
   "rowan": {
     "width": 119,
     "height": 100,
-    "anchorX": 0.4706,
+    "contacts": [],
+    "anchorX": 0.4718,
     "footWidth": 0.2101
+  },
+  "seat-taupe": {
+    "width": 236,
+    "height": 244,
+    "contacts": [],
+    "anchorX": 0.5132,
+    "footWidth": 0.8729
   },
   "slope-1": {
     "width": 730,
     "height": 128,
-    "anchorX": 0.4982,
+    "contacts": [],
+    "anchorX": 0.4973,
     "footWidth": 1
   },
   "slope-2": {
     "width": 720,
     "height": 150,
-    "anchorX": 0.499,
+    "contacts": [],
+    "anchorX": 0.4989,
     "footWidth": 1
   },
   "spruce-1": {
     "width": 155,
     "height": 418,
-    "anchorX": 0.3798,
-    "footWidth": 0.7097
+    "contacts": [],
+    "anchorX": 0.3795,
+    "footWidth": 0.8387
   },
   "spruce-2": {
     "width": 155,
     "height": 400,
-    "anchorX": 0.4297,
-    "footWidth": 0.8581
+    "contacts": [],
+    "anchorX": 0.3976,
+    "footWidth": 0.8645
   },
   "spruce-3": {
     "width": 155,
     "height": 378,
-    "anchorX": 0.4358,
+    "contacts": [],
+    "anchorX": 0.4557,
     "footWidth": 0.4968
   },
   "spruce-4": {
     "width": 155,
     "height": 416,
-    "anchorX": 0.4485,
+    "contacts": [],
+    "anchorX": 0.4321,
     "footWidth": 0.5871
   },
   "terrain-1": {
-    "width": 650,
-    "height": 214,
-    "anchorX": 0.4992,
-    "footWidth": 1
+    "width": 426,
+    "height": 90,
+    "contacts": [
+      [
+        0.04577,
+        0.85556
+      ],
+      [
+        0.06455,
+        0.86667
+      ],
+      [
+        0.08333,
+        0.9
+      ],
+      [
+        0.10211,
+        0.88889
+      ],
+      [
+        0.12089,
+        0.88889
+      ],
+      [
+        0.13967,
+        0.86667
+      ],
+      [
+        0.15845,
+        0.87778
+      ],
+      [
+        0.17723,
+        0.86667
+      ],
+      [
+        0.19601,
+        0.88889
+      ],
+      [
+        0.21479,
+        0.82222
+      ],
+      [
+        0.23357,
+        0.83333
+      ],
+      [
+        0.25235,
+        0.81111
+      ],
+      [
+        0.27113,
+        0.85556
+      ],
+      [
+        0.28991,
+        0.86667
+      ],
+      [
+        0.30869,
+        0.88889
+      ],
+      [
+        0.32746,
+        0.92222
+      ],
+      [
+        0.34624,
+        0.92222
+      ],
+      [
+        0.36502,
+        0.94444
+      ],
+      [
+        0.3838,
+        0.94444
+      ],
+      [
+        0.40258,
+        0.96667
+      ],
+      [
+        0.42136,
+        0.92222
+      ],
+      [
+        0.44014,
+        0.91111
+      ],
+      [
+        0.45892,
+        0.88889
+      ],
+      [
+        0.4777,
+        0.86667
+      ],
+      [
+        0.49648,
+        0.85556
+      ],
+      [
+        0.51526,
+        0.86667
+      ],
+      [
+        0.53404,
+        0.86667
+      ],
+      [
+        0.55282,
+        0.87778
+      ],
+      [
+        0.5716,
+        0.9
+      ],
+      [
+        0.59038,
+        0.91111
+      ],
+      [
+        0.60915,
+        0.91111
+      ],
+      [
+        0.62793,
+        0.91111
+      ],
+      [
+        0.64671,
+        0.92222
+      ],
+      [
+        0.66549,
+        0.88889
+      ],
+      [
+        0.68427,
+        0.91111
+      ],
+      [
+        0.70305,
+        0.92222
+      ],
+      [
+        0.72183,
+        0.91111
+      ],
+      [
+        0.74061,
+        0.93333
+      ],
+      [
+        0.75939,
+        0.95556
+      ],
+      [
+        0.77817,
+        0.93333
+      ],
+      [
+        0.79695,
+        0.94444
+      ],
+      [
+        0.81573,
+        0.84444
+      ],
+      [
+        0.83451,
+        0.83333
+      ],
+      [
+        0.85329,
+        0.85556
+      ],
+      [
+        0.87207,
+        0.88889
+      ],
+      [
+        0.89085,
+        0.86667
+      ],
+      [
+        0.90962,
+        0.88889
+      ],
+      [
+        0.9284,
+        0.91111
+      ],
+      [
+        0.94718,
+        0.88889
+      ],
+      [
+        0.96596,
+        0.86667
+      ],
+      [
+        0.98474,
+        0.87778
+      ]
+    ],
+    "anchorX": 0.5093,
+    "footWidth": 0.9836
   },
   "terrain-2": {
-    "width": 650,
-    "height": 192,
-    "anchorX": 0.4992,
-    "footWidth": 1
-  },
-  "walnut": {
-    "width": 1000,
-    "height": 667,
-    "anchorX": 0.4995,
-    "footWidth": 1
+    "width": 426,
+    "height": 56,
+    "contacts": [
+      [
+        0.027,
+        0.66071
+      ],
+      [
+        0.04577,
+        0.67857
+      ],
+      [
+        0.06455,
+        0.71429
+      ],
+      [
+        0.08333,
+        0.71429
+      ],
+      [
+        0.10211,
+        0.78571
+      ],
+      [
+        0.12089,
+        0.82143
+      ],
+      [
+        0.13967,
+        0.83929
+      ],
+      [
+        0.15845,
+        0.76786
+      ],
+      [
+        0.17723,
+        0.80357
+      ],
+      [
+        0.19601,
+        0.78571
+      ],
+      [
+        0.21479,
+        0.76786
+      ],
+      [
+        0.23357,
+        0.80357
+      ],
+      [
+        0.25235,
+        0.80357
+      ],
+      [
+        0.27113,
+        0.85714
+      ],
+      [
+        0.28991,
+        0.85714
+      ],
+      [
+        0.30869,
+        0.91071
+      ],
+      [
+        0.32746,
+        0.94643
+      ],
+      [
+        0.34624,
+        0.92857
+      ],
+      [
+        0.36502,
+        0.89286
+      ],
+      [
+        0.3838,
+        0.82143
+      ],
+      [
+        0.40258,
+        0.82143
+      ],
+      [
+        0.42136,
+        0.91071
+      ],
+      [
+        0.44014,
+        0.92857
+      ],
+      [
+        0.45892,
+        0.89286
+      ],
+      [
+        0.4777,
+        0.89286
+      ],
+      [
+        0.49648,
+        0.82143
+      ],
+      [
+        0.51526,
+        0.83929
+      ],
+      [
+        0.53404,
+        0.85714
+      ],
+      [
+        0.55282,
+        0.75
+      ],
+      [
+        0.5716,
+        0.78571
+      ],
+      [
+        0.59038,
+        0.82143
+      ],
+      [
+        0.60915,
+        0.82143
+      ],
+      [
+        0.62793,
+        0.83929
+      ],
+      [
+        0.64671,
+        0.83929
+      ],
+      [
+        0.66549,
+        0.83929
+      ],
+      [
+        0.68427,
+        0.82143
+      ],
+      [
+        0.70305,
+        0.82143
+      ],
+      [
+        0.72183,
+        0.85714
+      ],
+      [
+        0.74061,
+        0.75
+      ],
+      [
+        0.75939,
+        0.75
+      ],
+      [
+        0.77817,
+        0.73214
+      ],
+      [
+        0.79695,
+        0.76786
+      ],
+      [
+        0.81573,
+        0.80357
+      ],
+      [
+        0.83451,
+        0.76786
+      ],
+      [
+        0.85329,
+        0.82143
+      ],
+      [
+        0.87207,
+        0.85714
+      ],
+      [
+        0.89085,
+        0.85714
+      ],
+      [
+        0.90962,
+        0.83929
+      ],
+      [
+        0.9284,
+        0.80357
+      ],
+      [
+        0.94718,
+        0.80357
+      ],
+      [
+        0.96596,
+        0.75
+      ],
+      [
+        0.98474,
+        0.75
+      ]
+    ],
+    "anchorX": 0.4849,
+    "footWidth": 0.885
   },
   "wildflowers": {
     "width": 36,
     "height": 28,
+    "contacts": [],
     "anchorX": 0.406,
     "footWidth": 0.3611
   },
   "willow": {
     "width": 119,
     "height": 97,
-    "anchorX": 0.4573,
-    "footWidth": 0.1765
+    "contacts": [],
+    "anchorX": 0.4893,
+    "footWidth": 0.7563
+  },
+  "wood-jamb": {
+    "width": 30,
+    "height": 93,
+    "contacts": [],
+    "anchorX": 0.4833,
+    "footWidth": 0.8
+  },
+  "wood-panel": {
+    "width": 226,
+    "height": 167,
+    "contacts": [],
+    "anchorX": 0.4978,
+    "footWidth": 0.9735
+  },
+  "wood-rail": {
+    "width": 262,
+    "height": 31,
+    "contacts": [],
+    "anchorX": 0.5,
+    "footWidth": 1
+  },
+  "wood-sill": {
+    "width": 186,
+    "height": 54,
+    "contacts": [],
+    "anchorX": 0.4919,
+    "footWidth": 0.9355
+  },
+  "wood-wall": {
+    "width": 134,
+    "height": 124,
+    "contacts": [],
+    "anchorX": 0.4963,
+    "footWidth": 0.9552
   }
 }

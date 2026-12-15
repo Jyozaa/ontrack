@@ -13,5 +13,40 @@ for (const file of files) {
   assert(meta.hasAlpha && meta.width > 20 && meta.height >= 8, file);
   assert.equal(channels[3].min, file.startsWith('grass-') ? 255 : 0, file);
   assert.equal(channels[3].max, 255, file);
+  if (file.startsWith('terrain-')) {
+    const { data, info } = await sharp(png)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const right = [],
+      bottom = [];
+    for (let y = 0; y < info.height; y++) {
+      let last = -1;
+      for (let x = 0; x < info.width; x++) if (data[(y * info.width + x) * 4 + 3]) last = x;
+      right.push(last);
+      assert.equal(data[y * info.width * 4 + 3], 0, file + ' left edge');
+      assert.equal(data[(y * info.width + info.width - 1) * 4 + 3], 0, file + ' right edge');
+    }
+    for (let x = 0; x < info.width; x++) {
+      let last = -1;
+      for (let y = 0; y < info.height; y++) if (data[(y * info.width + x) * 4 + 3]) last = y;
+      bottom.push(last);
+      assert.equal(data[x * 4 + 3], 0, file + ' upper edge');
+      assert.equal(data[((info.height - 1) * info.width + x) * 4 + 3], 0, file + ' lower edge');
+    }
+    const run = (values) => {
+      let previous = -1,
+        count = 0,
+        longest = 0;
+      for (const v of values) {
+        count = v >= 0 && v === previous ? count + 1 : v >= 0 ? 1 : 0;
+        previous = v;
+        longest = Math.max(longest, count);
+      }
+      return longest;
+    };
+    assert(run(right) < info.height * 0.35, file + ' straight side cutoff');
+    assert(run(bottom) < info.width * 0.3, file + ' flat lower cutoff');
+  }
 }
 console.log({ sprites: files.length, bytes });

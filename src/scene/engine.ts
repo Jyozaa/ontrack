@@ -9,6 +9,8 @@ import { HEIGHT, trainSpeed } from '../world/generation';
 import { displaySize } from './camera';
 import { environmentTargets } from './atmosphere';
 export interface EngineStats {
+  birds: number;
+  clock: number;
   fps: number;
   frameMs: number;
   width: number;
@@ -28,6 +30,8 @@ export interface EngineStats {
   canvasBytes: number;
   cachedCanvases: number;
   paletteCount: number;
+  projectedBytes: number;
+  projectedCount: number;
   rasterBytes: number;
   rasterCount: number;
 }
@@ -37,6 +41,7 @@ declare global {
       set: typeof preferences.set;
       get: typeof preferences.get;
       stats: () => EngineStats | null;
+      time: (seconds: number) => void;
     };
   }
 }
@@ -92,6 +97,12 @@ export class JourneyEngine {
     this.resize();
     if (import.meta.env.DEV || import.meta.env.MODE === 'benchmark')
       window.__ontrack = {
+        time: (seconds: number) => {
+          if (Number.isFinite(seconds) && seconds >= 0) {
+            this.elapsed = seconds;
+            this.wake();
+          }
+        },
         get: preferences.get,
         set: preferences.set,
         stats: () => this.lastStats,
@@ -211,15 +222,20 @@ export class JourneyEngine {
       this.atmosphere,
       !p.reducedMotion,
     );
-    drawWeather(
-      this.ctx,
-      this.width,
-      this.elapsed,
-      p.seed,
-      this.atmosphere,
-      !p.reducedMotion,
-      p.windowOpen,
-    );
+    if (this.atmosphere.rain > 0.025 || this.atmosphere.wetness > 0.025) {
+      this.ctx.save();
+      this.carriage.clipWindow(this.ctx);
+      drawWeather(
+        this.ctx,
+        this.width,
+        this.elapsed,
+        p.seed,
+        this.atmosphere,
+        !p.reducedMotion,
+        p.windowOpen,
+      );
+      this.ctx.restore();
+    }
     const sway =
       p.carriageMotion && !p.reducedMotion && this.speed > 0
         ? Math.sin(this.elapsed * 0.76) * Math.min(0.18, this.speed / 80)
@@ -238,9 +254,13 @@ export class JourneyEngine {
     if (this.interval >= 1 || this.lastStats === null || this.settled()) {
       const a = this.atmosphere;
       this.lastStats = {
+        birds: this.scenery.birdCount,
+        clock: this.elapsed,
         canvasBytes: this.scenery.canvasBytes + this.art.paletteBytes,
         cachedCanvases: this.scenery.cachedCanvases,
         paletteCount: this.art.paletteCount,
+        projectedBytes: this.art.projectedMemory,
+        projectedCount: this.art.projectedCount,
         rasterBytes: this.art.rasterMemory,
         rasterCount: this.art.rasterCount,
         renderedFrames: this.renderedFrames,

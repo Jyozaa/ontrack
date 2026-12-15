@@ -1,8 +1,10 @@
 import { chromium } from '@playwright/test';
 import fs from 'node:fs/promises';
 const phase = process.argv[2] ?? 'after';
-const url = phase === 'before' ? 'http://127.0.0.1:5174' : 'http://127.0.0.1:5173';
-const out = '.verification/refinement/' + phase;
+const url =
+  process.env.ONTRACK_RENDER_URL ??
+  (phase === 'before' ? 'http://127.0.0.1:5174' : 'http://127.0.0.1:5173');
+const out = process.env.ONTRACK_RECORD_DIR ?? '.verification/refinement/' + phase;
 await fs.mkdir(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] });
 const scenarios = [

@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 const reports = [];
+const root = process.env.ONTRACK_RECORD_ROOT ?? '.verification/refinement';
 for (const phase of ['before', 'after'])
   for (const name of ['slow', 'default', 'maximum', 'laptop']) {
-    const path = '.verification/refinement/' + phase + '/' + name + '-native.webm';
+    const path = root + '/' + phase + '/' + name + '-native.webm';
     const meta = JSON.parse(
       execFileSync('ffprobe', [
         '-v',
@@ -86,8 +87,5 @@ for (const phase of ['before', 'after'])
       meanFitError: scores.reduce((a, b) => a + b, 0) / scores.length,
     });
   }
-await fs.writeFile(
-  '.verification/refinement/landmark-motion.json',
-  JSON.stringify(reports, null, 2),
-);
+await fs.writeFile(root + '/landmark-motion.json', JSON.stringify(reports, null, 2));
 console.log(reports.map(({ displacementBackingPixels, ...r }) => r));

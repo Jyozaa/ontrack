@@ -35,7 +35,6 @@ async function extract(sheet, name, box, width, colours = 56) {
     .png({ palette: true, colours, dither: 0 })
     .toFile(output + '/' + name + '.png');
 }
-await extract('walnut', 'walnut', [0, 0, 1, 1], 1000, 48);
 for (let row = 0; row < 2; row++) {
   await extract('summits', 'green-' + (row + 1), [0, row * 0.5, 1, (row + 1) * 0.5], 1050, 64);
   await extract('terrain', 'terrain-' + (row + 1), [0, row * 0.5, 1, (row + 1) * 0.5], 650, 56);

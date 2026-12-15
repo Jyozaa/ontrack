@@ -1,17 +1,23 @@
 # Artwork provenance and preparation
 
-The active PNG catalogue lives in `public/alpine/`. The current refinement contains 44 runtime images totalling 2,517,038 bytes. All were generated originally for Ontrack with the built-in OpenAI image-generation tool, then extracted and prepared as game artwork.
+The active catalogue in `public/alpine/` contains **51 PNGs totalling 2,334,659 bytes**. All landscape and interior source artwork was generated originally for Ontrack with the built-in OpenAI image-generation tool, then extracted and prepared as game artwork. The bird strip is original hand-authored pixel data.
 
-## Refinement artwork
+## Current compartment artwork
 
-The original sheets and exact prompts are retained in [art/alpine-refinement](../art/alpine-refinement/). They include the walnut compartment, two green mountain ranges, two illustrated bank formations, four mature spruce variants and small plant/debris artwork. Two opaque turf textures are extracted from the illustrated bank to keep grass and rocks visually related.
+[art/compartment](../art/compartment/) retains the original seat, joinery and outcrop source sheets and exact generation prompts. Separate runtime parts are `seat-taupe`, `wood-wall`, `wood-rail`, `wood-jamb`, `wood-sill`, `wood-panel` and `brass-latch`. The old five-strip `walnut.png` is removed from the active catalogue. Two natural rubble formations replace `terrain-1` and `terrain-2`, whose rectangular grass bases were visible in the reviewed build.
 
-Run `npm run assets:prepare` to regenerate the new runtime sprites and measured alpha-contact metadata. The script also accepts source, output and metadata destinations for a temporary-directory rebuild. For verification, the 26 retained PNGs were copied into a temporary catalogue before regenerating the 18 new images and metadata for all 44. The resulting catalogue and metadata matched byte-for-byte.
+The editable [bird-frames.json](../art/compartment/bird-frames.json) contains five 16 × 12 pixel matrices. The preparation script exports the 80 × 12 `bird-flight.png` strip. Aseprite automation was attempted, but its configured executable was absent on this machine. No Aseprite-authored file is claimed.
 
-Preparation crops isolated sheet elements, removes residual matte alpha, scales onto the source grid and limits palettes without blanket noise. Plant sheets require a stronger matte threshold because their source contained a partially opaque checker pattern. Suitable previous mountains, forest groups, rocks, firs and cloud silhouettes remain in use. The initial generation prompts remain in [art-prompts.json](art-prompts.json).
+Run `npm run assets:prepare`. The first script prepares retained refinement assets, including turf textures extracted from the historical bank source. `scripts/prepare-compartment-assets.mjs` then extracts current components, thresholds matte alpha, remaps material ramps, quantises colours and resizes with nearest sampling. It removes disconnected upper outcrop speckles and provides three transparent padding pixels around isolated parts. Wood and upholstery use 32-colour limits, terrain 64. The pipeline records dimensions, anchors, contact widths and terrain support samples in `src/world/asset-metadata.json`.
 
-Runtime compositing additionally rasterises every sprite and carriage section onto one logical grid at its projected size. This gives the assets consistent displayed pixel density despite different source-sheet resolutions. Source colour and texture vary by natural material.
+A temporary catalogue rebuild reproduced all 51 runtime PNGs and metadata byte-for-byte. Each preparation script accepts source/output/metadata arguments for isolated rebuilds. No external image service, API key or new runtime dependency is required.
 
-`npm run assets:validate` checks catalogue coverage, dimensions and alpha. Turf textures are intentionally opaque. Other sprites retain transparent backgrounds. `src/world/asset-metadata.json` records actual raster dimensions, horizontal root anchors and ground-contact widths.
+## Retained landscape artwork
 
-Generated artwork is recorded as project artwork without a third-party pack licence or exclusivity claim. The supplied reference images and commercial game media were studied for art direction and experience. Their pixels are absent from runtime assets. Existing audio provenance remains in [audio.md](audio.md).
+[art/alpine-refinement](../art/alpine-refinement/) retains the earlier original sheets and prompts: green ranges, spruce variants, plants, debris, turf sources and the historical walnut interior. The walnut source is historical provenance only. Suitable snow massifs, forest groups, rocks, firs and clouds remain active. Initial prompts remain in [art-prompts.json](art-prompts.json).
+
+All displayed assets first rasterise to the same logical art grid at their intended world dimensions. The whole result then projects to native backing pixels once. Source-sheet resolution therefore does not determine displayed pixel density. Material detail varies deliberately: fine fabric weave, restrained wood grain, clustered needles, broad snow planes and small flowers. There is no global smoothing or blanket dithering.
+
+`npm run assets:validate` checks catalogue coverage, dimensions, alpha padding and terrain silhouettes, including long straight side/base runs. Turf textures are intentionally opaque. Other scenery sprites retain transparent backgrounds.
+
+Generated artwork is recorded as project artwork without a third-party pack licence or exclusivity claim. Supplied references and commercial media informed art direction and pacing. Their pixels are absent from runtime assets. Existing audio provenance remains in [audio.md](audio.md).

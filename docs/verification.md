@@ -1,5 +1,7 @@
 # Alpine refinement verification
 
+> Historical report for the implementation ending at `18e4d94`. See [the compartment and scenery refinement](compartment-refinement.md) for the current architecture, artwork and measurements.
+
 Verified on 14 December 2026 in headless Chromium on an Apple M2 Pro MacBook with 16 GiB unified memory and macOS 27.2.1. Browser automation used the repository's Playwright installation. The baseline is commit `2951d75`, archived and served separately. The working branch is `pixel-art`.
 
 ## Automated checks

@@ -1,5 +1,14 @@
+import metadata from './asset-metadata.json';
 import { describe, it, expect } from 'vitest';
-import { bankPlants, shoreline, soilHeight, footprint, SECTION } from './terrain';
+import {
+  bankPlants,
+  shoreline,
+  soilHeight,
+  footprint,
+  SECTION,
+  plantAsset,
+  rasterShoreline,
+} from './terrain';
 describe('terrain, vegetation and water contacts', () => {
   it('grounds plants in land and reserves exposed rock footprints', () => {
     for (let seed = 0; seed < 20; seed++)
@@ -33,6 +42,20 @@ describe('terrain, vegetation and water contacts', () => {
               ).toBe(false);
             }
           }
+        }
+  });
+  it('embeds measured outcrop contacts into the continuous bank', () => {
+    for (let seed = 0; seed < 20; seed++)
+      for (let index = -10; index < 10; index++)
+        for (const p of bankPlants(index, true, seed)) {
+          if (p.kind !== 'terrain') continue;
+          const m = metadata[plantAsset(p)],
+            h = Math.round(p.height),
+            w = Math.round((h * m.width) / m.height);
+          for (const [u, v] of m.contacts)
+            expect(
+              p.y - h + v * h - rasterShoreline(p.x + (u - m.anchorX) * w, true, seed),
+            ).toBeGreaterThanOrEqual(3.99);
         }
   });
   it('maintains a positive navigable water channel over long routes', () => {
