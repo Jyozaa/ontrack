@@ -1,9 +1,7 @@
 import type { AssetLibrary } from './assets';
 import type { SpriteName } from '../world/catalog';
 import { surface } from './surface';
-import { compartmentLayout, type CompartmentLayout, type Rect } from './compartment';
-
-const revealCaps = [94, 70] as const;
+import { compartmentLayout, type CompartmentLayout } from './compartment';
 
 export class Carriage {
   private buffer = surface(1, 1);
@@ -17,29 +15,28 @@ export class Carriage {
   private layout(width: number, height: number) {
     if (this.geometry?.width !== width || this.geometry?.height !== height) {
       this.geometry = compartmentLayout(width, height);
-      this.measureOpening(this.geometry);
+      this.aperture = null;
     }
     return this.geometry;
   }
 
-  private measureOpening({ reveal, unit }: CompartmentLayout) {
-    const mask = surface(reveal.width, reveal.height, true);
-    this.joinery(
-      mask,
-      this.image('wood-reveal', false),
-      { ...reveal, x: 0, y: 0 },
-      unit,
-      ...revealCaps,
-    );
-    const middle = Math.floor(reveal.width / 2);
-    const { data } = mask.getImageData(0, 0, reveal.width, reveal.height);
+  private measureOpening(layout: CompartmentLayout) {
+    const { width, height } = layout;
+    // Match the visible buffer's backend and padding. GPU and CPU nearest samples
+    // can disagree at half-pixel boundaries along the curved glass.
+    const pad = Math.ceil(layout.unit * 2);
+    const mask = surface(width, height + pad * 2);
+    mask.translate(0, pad);
+    this.wall(mask, layout, false);
+    const middle = Math.floor(width / 2);
+    const { data } = mask.getImageData(0, pad, width, height);
     mask.canvas.width = 1;
     const aperture = new Path2D();
     this.openingBottom = 0;
     // Read the connected opening between opaque rails. The authored alpha becomes the weather clip.
     let entered = false;
-    for (let y = Math.round(unit * 18); y < reveal.height - Math.round(unit * 18); y++) {
-      const offset = y * reveal.width * 4 + 3;
+    for (let y = 0; y < height; y++) {
+      const offset = y * width * 4 + 3;
       if (data[offset + middle * 4]) {
         if (entered) break;
         continue;
@@ -48,9 +45,9 @@ export class Carriage {
       let left = middle,
         right = middle + 1;
       while (left > 0 && !data[offset + (left - 1) * 4]) left--;
-      while (right < reveal.width && !data[offset + right * 4]) right++;
-      aperture.rect(reveal.x + left, reveal.y + y, right - left, 1);
-      this.openingBottom = reveal.y + y + 1;
+      while (right < width && !data[offset + right * 4]) right++;
+      aperture.rect(left, y, right - left, 1);
+      this.openingBottom = y + 1;
     }
     this.aperture = aperture;
   }
@@ -59,6 +56,7 @@ export class Carriage {
     const transform = ctx.getTransform();
     const l = this.layout(ctx.canvas.width, ctx.canvas.height);
     ctx.setTransform(1, 0, 0, 1, 0, Math.round(sway * l.unit));
+    if (!this.aperture) this.measureOpening(l);
     ctx.clip(this.aperture!);
     ctx.setTransform(transform);
   }
@@ -73,23 +71,18 @@ export class Carriage {
     });
   }
 
-  private joinery(
-    ctx: CanvasRenderingContext2D,
-    art: HTMLCanvasElement,
-    rect: Rect,
-    unit: number,
-    cap: number,
-    topCap = cap,
-  ) {
-    // Preserve the curved returns while giving portrait windows more glass.
-    const dxCap = Math.min(Math.round(cap * unit), Math.floor(rect.width * 0.18));
-    const dyCap = Math.min(Math.round(topCap * unit), Math.floor((rect.height - 1) / 2));
-    const sx = [0, cap, art.width - cap, art.width];
-    const sy = [0, topCap, art.height - topCap, art.height];
-    const dx = [rect.x, rect.x + dxCap, rect.x + rect.width - dxCap, rect.x + rect.width];
-    const dy = [rect.y, rect.y + dyCap, rect.y + rect.height - dyCap, rect.y + rect.height];
-    for (let row = 0; row < 3; row++)
-      for (let col = 0; col < 3; col++)
+  // The continuous wall sheet includes the wood above and below the aperture.
+  // Scale these margins separately to preserve the corners and the illuminated lip.
+  private wall(ctx: CanvasRenderingContext2D, l: CompartmentLayout, night: boolean) {
+    const art = this.image('wood-reveal', night);
+    const px = (v: number) => Math.round(v * l.unit);
+    const cap = Math.min(px(124), Math.floor(l.width * 0.2));
+    const sx = [0, 124, art.width - 124, art.width];
+    const sy = [0, 128, art.height - 224, art.height];
+    const dx = [0, cap, l.width - cap, l.width];
+    const dy = [-px(2), px(126), px(378), l.height + px(2)];
+    for (let row = 0; row < sy.length - 1; row++)
+      for (let col = 0; col < sx.length - 1; col++)
         ctx.drawImage(
           art,
           sx[col],
@@ -109,32 +102,10 @@ export class Carriage {
     night: boolean,
     open: boolean,
   ) {
-    const { unit, reveal } = l;
-    const px = (v: number) => Math.round(v * unit);
-    const wall = this.image('wood-wall', night);
-    const wallWidth = Math.round(wall.width * unit);
-    const wallHeight = Math.round(wall.height * unit);
-    for (let y = -px(3), row = 0; y < l.height + px(3); y += wallHeight, row++)
-      for (let x = 0, col = 0; x < l.width; x += wallWidth, col++) {
-        ctx.save();
-        ctx.translate(x + (col % 2 ? wallWidth : 0), y + (row % 2 ? wallHeight : 0));
-        ctx.scale(col % 2 ? -1 : 1, row % 2 ? -1 : 1);
-        ctx.drawImage(wall, 0, 0, wallWidth, wallHeight);
-        ctx.restore();
-      }
-    ctx.fillStyle = night ? '#17110f' : '#332019';
-    ctx.fillRect(0, reveal.y + reveal.height, l.width, px(3));
-    ctx.fillStyle = night ? '#31231d' : '#704831';
-    ctx.fillRect(0, reveal.y + reveal.height + px(3), l.width, px(2));
-    const panel = this.image('wood-panel', night);
-    for (const rect of l.panels) this.joinery(ctx, panel, rect, unit, 21);
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = '#000';
-    ctx.fill(this.aperture!);
-    ctx.globalCompositeOperation = 'source-over';
-
-    this.joinery(ctx, this.image('wood-reveal', night), reveal, unit, ...revealCaps);
+    const px = (v: number) => Math.round(v * l.unit);
+    this.wall(ctx, l, night);
     if (open) {
+      if (!this.aperture) this.measureOpening(l);
       ctx.fillStyle = night ? '#393330' : '#755746';
       ctx.fillRect(l.latch.x - px(10), this.openingBottom - px(2), l.latch.width + px(20), px(2));
     }

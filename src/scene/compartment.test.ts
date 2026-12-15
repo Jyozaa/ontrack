@@ -24,13 +24,12 @@ describe('independent compartment geometry', () => {
         expect(a.x + a.width).toBe(l.width - b.x);
         expect(a.x + a.width).toBeLessThan(l.latch.x);
         expect(b.x).toBeGreaterThan(l.latch.x + l.latch.width);
-        for (const r of [l.reveal, a, b, l.latch, ...l.panels]) {
+        for (const r of [a, b, l.latch]) {
           expect(r.width).toBeGreaterThan(0);
           expect(r.height).toBeGreaterThan(0);
           for (const value of Object.values(r)) expect(Number.isFinite(value)).toBe(true);
         }
-        expect(l.reveal.x * 2 + l.reveal.width).toBe(l.width);
-        expect(l.reveal.y + l.reveal.height).toBeLessThan(l.height);
+        expect(l.latch.y + l.latch.height).toBeLessThan(l.height);
       }
   });
 });

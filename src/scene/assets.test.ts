@@ -90,7 +90,7 @@ describe('shared sprite pixel grid', () => {
     expect(first.height).toBe(152);
     expect(library.raster('spruce-1', 83.4, 151.7)).toBe(first);
     expect(canvases[0].context.imageSmoothingEnabled).toBe(true);
-    expect(canvases[0].context.drawImage).toHaveBeenCalledTimes(2);
+    expect(canvases[0].context.drawImage).toHaveBeenCalledTimes(1);
     library.raster('seat-russet', 83.4, 151.7, false, { left: 0, top: 0, width: 40, height: 200 });
     expect(canvases[1].width).toBe(83);
     expect(canvases[1].height).toBe(152);

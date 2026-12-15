@@ -40,8 +40,8 @@ test('padded scenery cores match an unclipped region at fractional backing scale
           reference.setTransform(1, 0, 0, 1, 0, 0);
           if (layer !== 'shore') {
             reference.globalCompositeOperation = 'source-atop';
-            reference.globalAlpha = layer === 'mist' ? 0.38 : layer === 'peaks' ? 0.15 : 0.19;
-            reference.fillStyle = '#a7bfcb';
+            reference.globalAlpha = layer === 'mist' ? 0.29 : layer === 'peaks' ? 0.055 : 0.085;
+            reference.fillStyle = '#78badc';
             reference.fillRect(0, 0, reference.canvas.width, reference.canvas.height);
           }
           for (let i = index; i < index + 2; i++) {
@@ -235,4 +235,52 @@ test('the upholstered backs sit on the outer edges and the cushions project inwa
     [0, false, false],
     [255, true, true],
   ]);
+});
+
+test('daylight catches the left return and the rain mask follows the new opening', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  const views = await page.evaluate(async () => {
+    const assets = '/src/scene/assets.ts',
+      carriage = '/src/scene/carriage.ts';
+    const { AssetLibrary } = await import(assets);
+    const { Carriage } = await import(carriage);
+    const art = new AssetLibrary();
+    await art.load(() => {});
+    const train = new Carriage(art);
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d', { willReadFrequently: true })!;
+    const views = [];
+    for (const [width, height] of [
+      [960, 600],
+      [390, 844],
+      [1440, 900],
+      [1708, 960],
+    ]) {
+      c.width = width;
+      c.height = height;
+      train.draw(ctx, width, 0, false, 0, false);
+      const x = Math.round(Math.min((55 * height) / 600, 0.09 * width)),
+        y = Math.round(height * 0.42);
+      const sample = (x: number, y: number) => ctx.getImageData(x, y, 1, 1).data;
+      const left = sample(x, y),
+        right = sample(width - 1 - x, y);
+      const frame = ctx.getImageData(0, 0, width, height).data;
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      train.clipWindow(ctx, 0);
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+      const rain = ctx.getImageData(0, 0, width, height).data;
+      let gaps = 0;
+      for (let i = 3; i < rain.length; i += 4) if (frame[i] + rain[i] !== 255) gaps++;
+      views.push({ gaps, lit: left[0] > right[0] + 75, opening: sample(width / 2, y)[3] });
+    }
+    train.dispose();
+    art.dispose();
+    return views;
+  });
+  expect(views).toEqual(Array(4).fill({ gaps: 0, lit: true, opening: 255 }));
 });

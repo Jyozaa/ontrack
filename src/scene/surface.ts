@@ -16,7 +16,7 @@ export function filmGrain(ctx: CanvasRenderingContext2D) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     const value = seed >>> 31 ? 255 : 0;
     pixels.data.fill(value, i, i + 3);
-    pixels.data[i + 3] = (seed >>> 24) & 7;
+    pixels.data[i + 3] = (seed >>> 24) & 3;
   }
   tile.putImageData(pixels, 0, 0);
   return ctx.createPattern(tile.canvas, 'repeat')!;

@@ -263,8 +263,8 @@ export class Scenery {
       if (layer !== 'shore') {
         paint.setTransform(1, 0, 0, 1, 0, 0);
         paint.globalCompositeOperation = 'source-atop';
-        paint.globalAlpha = layer === 'mist' ? 0.38 : layer === 'peaks' ? 0.15 : 0.19;
-        paint.fillStyle = night ? '#536682' : '#a7bfcb';
+        paint.globalAlpha = layer === 'mist' ? 0.29 : layer === 'peaks' ? 0.055 : 0.085;
+        paint.fillStyle = night ? '#536682' : '#78badc';
         paint.fillRect(0, 0, paint.canvas.width, paint.canvas.height);
       }
       return { image: paint.canvas, count };
@@ -346,11 +346,23 @@ export class Scenery {
       day.map((v, i) => Math.round(v * (1 - a.night) + night[i] * a.night)).join(',') +
       ')';
     const grade = paint.createLinearGradient(0, 0, 0, this.sky.canvas.height);
+    // Rich blue overhead opens into turquoise at the horizon. Cloud cover cools both.
+    const cloud = smooth(0.12, 1, a.cloud);
+    grade.addColorStop(0, mix([5 + 90 * cloud, 85 + 44 * cloud, 170 - 16 * cloud], [10, 13, 48]));
     grade.addColorStop(
-      0,
-      mix([103 + a.cloud * 32, 155 + a.cloud * 12, 193 - a.cloud * 15], [20, 31, 54]),
+      0.29,
+      mix(
+        [28 + 108 * cloud + 48 * a.golden, 173 - 14 * cloud, 212 - 36 * cloud - 26 * a.golden],
+        [22, 42, 95],
+      ),
     );
-    grade.addColorStop(1, mix([180, 206, 209], [57, 73, 92]));
+    grade.addColorStop(
+      0.59,
+      mix(
+        [181 + 66 * a.golden, 231 - 36 * cloud - 33 * a.golden, 226 - 19 * cloud - 81 * a.golden],
+        [62, 69, 125],
+      ),
+    );
     paint.fillStyle = grade;
     paint.fillRect(0, 0, 1, paint.canvas.height);
   }
@@ -397,7 +409,7 @@ export class Scenery {
       const w = 125 + r * 145,
         img = this.art.get(name),
         h = Math.min(96, (w * img.height) / img.width);
-      paint.globalAlpha = 0.83;
+      paint.globalAlpha = 0.96;
       this.sprite(paint, name, Math.round(x * scale) / scale, 78 + r * 98, w, h, false);
       if (a.night > 0.002) {
         paint.globalAlpha = a.night;

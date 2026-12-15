@@ -37,9 +37,9 @@ void main(){
  float dy=strength*(sin(world.y*.23+clock*.32+world.x*.005)*1.1);
  float sampleY=max(0.,edge-distance*1.34+dy);
  vec3 reflected=texture2D(picture,vec2(clamp(uv.x+dx*scale/size.x,0.,1.),sampleY*scale/size.y)).rgb;
- vec3 deep=mix(vec3(.20,.37,.44),vec3(.31,.49,.52),broad*.7+fine*.12);
+ vec3 deep=mix(vec3(.015,.30,.49),vec3(.04,.61,.67),broad*.7+fine*.12);
  deep=mix(deep,vec3(.055,.12,.20),night*.83);
- float fade=exp(-distance*.007)*.58;
+ float fade=exp(-distance*.008)*.65;
  vec3 colour=mix(deep,reflected,fade);
  colour=mix(colour,mix(vec3(.78,.88,.84),vec3(.26,.40,.51),night),broken*(.16+rain*.18));
  float lip=exp(-distance*.58);
@@ -242,7 +242,7 @@ export class Lake {
     paint.clearRect(0, 0, c.width, c.height);
     for (let x = 0; x < c.width; x += 12) {
       const far = rasterShoreline(x / scale + farLeft, false, seed) * scale;
-      paint.fillStyle = night > 0.5 ? '#173343' : '#386c7d';
+      paint.fillStyle = night > 0.5 ? '#173343' : '#087e95';
       paint.fillRect(x, far, 12, c.height - far);
       paint.save();
       paint.beginPath();

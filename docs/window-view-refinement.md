@@ -1,5 +1,7 @@
 # Window view refinement
 
+This report covers `c93340e`. The [current lighting and texture report](sunlight.md) covers the subsequent artwork and rendering changes.
+
 ![Chestnut carriage above the open alpine lake](window-view/after/position-0.png)
 
 This pass starts from `0546bfc` on `pixel-art`. It replaces the pale seating and stacked window trim with a deep chestnut window recess and two russet sofas facing each other. The lake now continues below the sill. Forests, meadows and the mountains carry the depth of the scene.

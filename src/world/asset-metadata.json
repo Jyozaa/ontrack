@@ -756,25 +756,11 @@
     "anchorX": 0.4893,
     "footWidth": 0.7563
   },
-  "wood-panel": {
-    "width": 226,
-    "height": 167,
-    "contacts": [],
-    "anchorX": 0.4978,
-    "footWidth": 0.9735
-  },
   "wood-reveal": {
-    "width": 556,
-    "height": 182,
+    "width": 816,
+    "height": 436,
     "contacts": [],
-    "anchorX": 0.4991,
-    "footWidth": 0.9892
-  },
-  "wood-wall": {
-    "width": 134,
-    "height": 124,
-    "contacts": [],
-    "anchorX": 0.4963,
-    "footWidth": 0.9552
+    "anchorX": 0.4994,
+    "footWidth": 0.9926
   }
 }

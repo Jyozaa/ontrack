@@ -243,14 +243,10 @@ export class JourneyEngine {
       );
       this.ctx.restore();
     }
-    this.carriage.draw(
-      this.ctx,
-      this.width,
-      this.atmosphere.night,
-      p.readingLight,
-      sway,
-      p.windowOpen,
-    );
+    // Cloud cover mutes the daylight on the sill and upholstery.
+    const { cloud, night } = this.atmosphere;
+    const shade = night + (1 - night) * Math.max(0, cloud - 0.12) * 0.34;
+    this.carriage.draw(this.ctx, this.width, shade, p.readingLight, sway, p.windowOpen);
     this.ctx.save();
     this.ctx.resetTransform();
     this.ctx.fillStyle = this.grain;
