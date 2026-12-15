@@ -74,7 +74,19 @@ export class AssetLibrary {
     ctx.imageSmoothingEnabled = false;
     if (source)
       ctx.drawImage(image, source.left, source.top, source.width, source.height, 0, 0, w, h);
-    else ctx.drawImage(image, 0, 0, w, h);
+    else {
+      // Average fine detail when shrinking a source. Keep the same logical grid at every DPR.
+      ctx.imageSmoothingEnabled = w < image.width || h < image.height;
+      ctx.imageSmoothingQuality = 'medium';
+      // Mix a small amount of diffuse colour into the sprite once, before projection.
+      // Add premultiplied samples so translucent leaf edges keep their original coverage.
+      ctx.globalAlpha = 0.7;
+      ctx.drawImage(image, 0, 0, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.3;
+      ctx.filter = 'blur(0.9px)';
+      ctx.drawImage(image, 0, 0, w, h);
+    }
     this.rasters.set(key, canvas);
     this.rasterBytes += w * h * 4;
     while (this.rasterBytes > 24 * 1024 * 1024 && this.rasters.size > 1) {
@@ -126,7 +138,7 @@ export class AssetLibrary {
           image.data[i + 2],
           name.startsWith('wood-')
             ? 'wood'
-            : name === 'seat-taupe'
+            : name === 'seat-russet'
               ? 'fabric'
               : name === 'brass-latch'
                 ? 'brass'

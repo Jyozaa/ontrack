@@ -1,7 +1,10 @@
 import { chromium } from '@playwright/test';
 import fs from 'node:fs/promises';
 const phase = process.argv[2] ?? 'after';
-const out = '.verification/compartment/' + phase;
+const out = (process.env.ONTRACK_CAPTURE_ROOT ?? '.verification/compartment') + '/' + phase;
+const positions = process.env.ONTRACK_CAPTURE_POSITIONS?.split(',').map(Number) ?? [
+  0, 140, 546, 1000, 1250, 2700,
+];
 await fs.mkdir(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] });
 const page = await browser.newPage({
@@ -17,7 +20,7 @@ await page.addInitScript(() =>
 await page.goto(phase === 'before' ? 'http://127.0.0.1:5175' : 'http://127.0.0.1:5173');
 await page.locator('.app:not(.is-loading)').waitFor();
 await page.waitForTimeout(1000);
-for (const position of [0, 140, 546, 1000, 1250, 2700]) {
+for (const position of positions) {
   await page.evaluate((position) => window.__ontrack.set({ position }), position);
   await page.waitForTimeout(250);
   await page.screenshot({ path: out + '/position-' + position + '.png' });

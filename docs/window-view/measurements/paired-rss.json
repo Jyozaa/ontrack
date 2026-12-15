@@ -1,0 +1,1438 @@
+{
+  "samples": [
+    {
+      "seconds": 1.014,
+      "before": {
+        "rssMiB": 459.4375,
+        "fps": 9,
+        "position": 0.14292502999999993,
+        "canvasBytes": 133716672,
+        "rasterBytes": 24168244,
+        "projectedBytes": 33206688
+      },
+      "after": {
+        "rssMiB": 371.234375,
+        "fps": 60,
+        "position": 1.6345952539999997,
+        "canvasBytes": 82090656,
+        "rasterBytes": 24376808,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 2.011,
+      "before": {
+        "rssMiB": 460.609375,
+        "fps": 60,
+        "position": 1.7590742059999998,
+        "canvasBytes": 133716672,
+        "rasterBytes": 24168244,
+        "projectedBytes": 33206688
+      },
+      "after": {
+        "rssMiB": 372.6875,
+        "fps": 60,
+        "position": 5.019506438000003,
+        "canvasBytes": 82090656,
+        "rasterBytes": 24376808,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 3.01,
+      "before": {
+        "rssMiB": 461.859375,
+        "fps": 60,
+        "position": 5.235479408000006,
+        "canvasBytes": 133716672,
+        "rasterBytes": 24168244,
+        "projectedBytes": 33206688
+      },
+      "after": {
+        "rssMiB": 370.578125,
+        "fps": 60,
+        "position": 10.164086666000005,
+        "canvasBytes": 82090656,
+        "rasterBytes": 24376808,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 4.011,
+      "before": {
+        "rssMiB": 448.09375,
+        "fps": 60,
+        "position": 10.470059582000008,
+        "canvasBytes": 133716672,
+        "rasterBytes": 24168244,
+        "projectedBytes": 33206688
+      },
+      "after": {
+        "rssMiB": 296.78125,
+        "fps": 60,
+        "position": 17.238344924000014,
+        "canvasBytes": 82090656,
+        "rasterBytes": 24376808,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 5.012,
+      "before": {
+        "rssMiB": 442.359375,
+        "fps": 60,
+        "position": 17.63739878000003,
+        "canvasBytes": 133716672,
+        "rasterBytes": 24168244,
+        "projectedBytes": 33206688
+      },
+      "after": {
+        "rssMiB": 299.3125,
+        "fps": 60,
+        "position": 25.233963925999998,
+        "canvasBytes": 82090656,
+        "rasterBytes": 24376808,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 6.016,
+      "before": {
+        "rssMiB": 443.65625,
+        "fps": 60,
+        "position": 25.769058812000015,
+        "canvasBytes": 126173952,
+        "rasterBytes": 24168244,
+        "projectedBytes": 33206688
+      },
+      "after": {
+        "rssMiB": 301.59375,
+        "fps": 60,
+        "position": 33.233963925999994,
+        "canvasBytes": 82090656,
+        "rasterBytes": 24376808,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 7.013,
+      "before": {
+        "rssMiB": 445.0625,
+        "fps": 60,
+        "position": 33.769058812000004,
+        "canvasBytes": 126173952,
+        "rasterBytes": 24168244,
+        "projectedBytes": 33206688
+      },
+      "after": {
+        "rssMiB": 303.875,
+        "fps": 60,
+        "position": 41.36676392600007,
+        "canvasBytes": 82090656,
+        "rasterBytes": 24376808,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 8.012,
+      "before": {
+        "rssMiB": 443.390625,
+        "fps": 60,
+        "position": 41.90185881200011,
+        "canvasBytes": 126173952,
+        "rasterBytes": 24168676,
+        "projectedBytes": 33206688
+      },
+      "after": {
+        "rssMiB": 303.046875,
+        "fps": 60,
+        "position": 49.49956392600016,
+        "canvasBytes": 78724368,
+        "rasterBytes": 24377240,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 9.01,
+      "before": {
+        "rssMiB": 428.578125,
+        "fps": 60,
+        "position": 49.90185881200021,
+        "canvasBytes": 122877504,
+        "rasterBytes": 24168676,
+        "projectedBytes": 33206688
+      },
+      "after": {
+        "rssMiB": 305.375,
+        "fps": 60,
+        "position": 57.63316392600027,
+        "canvasBytes": 78724368,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 10.011,
+      "before": {
+        "rssMiB": 374.734375,
+        "fps": 60,
+        "position": 57.9018588120003,
+        "canvasBytes": 130420224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 280.71875,
+        "fps": 60,
+        "position": 65.76516392600034,
+        "canvasBytes": 78724368,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 11.018,
+      "before": {
+        "rssMiB": 376.09375,
+        "fps": 60,
+        "position": 66.03385881200033,
+        "canvasBytes": 130420224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 282.09375,
+        "fps": 60,
+        "position": 73.76596392600021,
+        "canvasBytes": 78724368,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 12.011,
+      "before": {
+        "rssMiB": 377.3125,
+        "fps": 60,
+        "position": 74.03385881200022,
+        "canvasBytes": 130420224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 283.171875,
+        "fps": 60,
+        "position": 81.89876392600006,
+        "canvasBytes": 78724368,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 13.01,
+      "before": {
+        "rssMiB": 378.359375,
+        "fps": 60,
+        "position": 82.03385881200012,
+        "canvasBytes": 130420224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 284.25,
+        "fps": 60,
+        "position": 90.03156392599992,
+        "canvasBytes": 78724368,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 14.015,
+      "before": {
+        "rssMiB": 369.390625,
+        "fps": 60,
+        "position": 90.03385881199999,
+        "canvasBytes": 130420224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 282.859375,
+        "fps": 60,
+        "position": 98.16436392599977,
+        "canvasBytes": 76042512,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 15.012,
+      "before": {
+        "rssMiB": 370.5625,
+        "fps": 60,
+        "position": 98.16665881199984,
+        "canvasBytes": 119944224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 283.71875,
+        "fps": 60,
+        "position": 106.2971639259997,
+        "canvasBytes": 76042512,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 16.01,
+      "before": {
+        "rssMiB": 371.71875,
+        "fps": 60,
+        "position": 106.29945881199971,
+        "canvasBytes": 119944224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 284.671875,
+        "fps": 60,
+        "position": 114.43076392599959,
+        "canvasBytes": 76042512,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 17.012,
+      "before": {
+        "rssMiB": 373.0625,
+        "fps": 60,
+        "position": 114.43225881199959,
+        "canvasBytes": 119944224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 285.796875,
+        "fps": 60,
+        "position": 122.56356392599942,
+        "canvasBytes": 76042512,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 18.013,
+      "before": {
+        "rssMiB": 367.75,
+        "fps": 60,
+        "position": 122.56505881199944,
+        "canvasBytes": 119944224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 286.5625,
+        "fps": 60,
+        "position": 130.6971639259993,
+        "canvasBytes": 76042512,
+        "rasterBytes": 24378968,
+        "projectedBytes": 30203064
+      }
+    },
+    {
+      "seconds": 19.008,
+      "before": {
+        "rssMiB": 382.125,
+        "fps": 60,
+        "position": 130.69865881199925,
+        "canvasBytes": 119944224,
+        "rasterBytes": 24412312,
+        "projectedBytes": 33532596
+      },
+      "after": {
+        "rssMiB": 295.21875,
+        "fps": 60,
+        "position": 138.82916392599932,
+        "canvasBytes": 79408800,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 20.015,
+      "before": {
+        "rssMiB": 387.921875,
+        "fps": 60,
+        "position": 138.8314588119992,
+        "canvasBytes": 130783392,
+        "rasterBytes": 24895080,
+        "projectedBytes": 33207984
+      },
+      "after": {
+        "rssMiB": 292.625,
+        "fps": 60,
+        "position": 146.96196392599924,
+        "canvasBytes": 79408800,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 21.014,
+      "before": {
+        "rssMiB": 389.34375,
+        "fps": 60,
+        "position": 146.9650588119991,
+        "canvasBytes": 130783392,
+        "rasterBytes": 24895080,
+        "projectedBytes": 33207984
+      },
+      "after": {
+        "rssMiB": 294.078125,
+        "fps": 60,
+        "position": 155.09556392599887,
+        "canvasBytes": 79408800,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 22.011,
+      "before": {
+        "rssMiB": 391.65625,
+        "fps": 60,
+        "position": 155.09785881199872,
+        "canvasBytes": 130783392,
+        "rasterBytes": 24895080,
+        "projectedBytes": 33207984
+      },
+      "after": {
+        "rssMiB": 296.21875,
+        "fps": 60,
+        "position": 163.22836392599856,
+        "canvasBytes": 79408800,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 23.012,
+      "before": {
+        "rssMiB": 393.859375,
+        "fps": 60,
+        "position": 163.22985881199844,
+        "canvasBytes": 130783392,
+        "rasterBytes": 24895080,
+        "projectedBytes": 33207984
+      },
+      "after": {
+        "rssMiB": 298.046875,
+        "fps": 60,
+        "position": 171.36116392599865,
+        "canvasBytes": 79408800,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 24.016,
+      "before": {
+        "rssMiB": 388.4375,
+        "fps": 60,
+        "position": 171.36345881199838,
+        "canvasBytes": 123240672,
+        "rasterBytes": 24895080,
+        "projectedBytes": 33207984
+      },
+      "after": {
+        "rssMiB": 299.578125,
+        "fps": 60,
+        "position": 171.36116392599865,
+        "canvasBytes": 79408800,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 25.011,
+      "before": {
+        "rssMiB": 390.25,
+        "fps": 60,
+        "position": 179.49625881199827,
+        "canvasBytes": 123240672,
+        "rasterBytes": 24895080,
+        "projectedBytes": 33207984
+      },
+      "after": {
+        "rssMiB": 301.40625,
+        "fps": 60,
+        "position": 179.4947639259986,
+        "canvasBytes": 79408800,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 26.011,
+      "before": {
+        "rssMiB": 392.078125,
+        "fps": 60,
+        "position": 187.62985881199796,
+        "canvasBytes": 123240672,
+        "rasterBytes": 24895080,
+        "projectedBytes": 33207984
+      },
+      "after": {
+        "rssMiB": 296.4375,
+        "fps": 60,
+        "position": 187.6275639259982,
+        "canvasBytes": 79408800,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 27.011,
+      "before": {
+        "rssMiB": 389.265625,
+        "fps": 60,
+        "position": 195.76265881199768,
+        "canvasBytes": 123240672,
+        "rasterBytes": 24895080,
+        "projectedBytes": 33207984
+      },
+      "after": {
+        "rssMiB": 298.40625,
+        "fps": 60,
+        "position": 195.76116392599786,
+        "canvasBytes": 79408800,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 28.011,
+      "before": {
+        "rssMiB": 397.890625,
+        "fps": 60,
+        "position": 203.89545881199768,
+        "canvasBytes": 118421712,
+        "rasterBytes": 24895080,
+        "projectedBytes": 33207984
+      },
+      "after": {
+        "rssMiB": 299.71875,
+        "fps": 60,
+        "position": 203.89396392599778,
+        "canvasBytes": 74589840,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 29.009,
+      "before": {
+        "rssMiB": 376.21875,
+        "fps": 60,
+        "position": 212.02825881199763,
+        "canvasBytes": 125964432,
+        "rasterBytes": 25083756,
+        "projectedBytes": 33534180
+      },
+      "after": {
+        "rssMiB": 287.25,
+        "fps": 60,
+        "position": 212.02676392599778,
+        "canvasBytes": 74589840,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 30.012,
+      "before": {
+        "rssMiB": 376.4375,
+        "fps": 60,
+        "position": 220.1610588119973,
+        "canvasBytes": 125964432,
+        "rasterBytes": 25083756,
+        "projectedBytes": 33534180
+      },
+      "after": {
+        "rssMiB": 286.203125,
+        "fps": 60,
+        "position": 220.15956392599747,
+        "canvasBytes": 74589840,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 31.011,
+      "before": {
+        "rssMiB": 375.3125,
+        "fps": 60,
+        "position": 228.16185881199695,
+        "canvasBytes": 125964432,
+        "rasterBytes": 25083756,
+        "projectedBytes": 33534180
+      },
+      "after": {
+        "rssMiB": 284.984375,
+        "fps": 60,
+        "position": 228.29316392599716,
+        "canvasBytes": 74589840,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 32.013,
+      "before": {
+        "rssMiB": 377.328125,
+        "fps": 60,
+        "position": 236.29465881199678,
+        "canvasBytes": 122667984,
+        "rasterBytes": 25083756,
+        "projectedBytes": 33534180
+      },
+      "after": {
+        "rssMiB": 286.8125,
+        "fps": 60,
+        "position": 236.4251639259971,
+        "canvasBytes": 71223552,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 33.011,
+      "before": {
+        "rssMiB": 372,
+        "fps": 60,
+        "position": 244.4274588119963,
+        "canvasBytes": 122667984,
+        "rasterBytes": 25083756,
+        "projectedBytes": 33534180
+      },
+      "after": {
+        "rssMiB": 288.6875,
+        "fps": 60,
+        "position": 244.42596392599674,
+        "canvasBytes": 71223552,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 34.013,
+      "before": {
+        "rssMiB": 374.15625,
+        "fps": 60,
+        "position": 252.56025881199602,
+        "canvasBytes": 115125264,
+        "rasterBytes": 25083756,
+        "projectedBytes": 33534180
+      },
+      "after": {
+        "rssMiB": 290.4375,
+        "fps": 60,
+        "position": 252.55876392599657,
+        "canvasBytes": 71223552,
+        "rasterBytes": 24577120,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 35.011,
+      "before": {
+        "rssMiB": 376.203125,
+        "fps": 60,
+        "position": 260.6938588119963,
+        "canvasBytes": 115125264,
+        "rasterBytes": 25084716,
+        "projectedBytes": 33534180
+      },
+      "after": {
+        "rssMiB": 292.28125,
+        "fps": 60,
+        "position": 260.6915639259968,
+        "canvasBytes": 71223552,
+        "rasterBytes": 24578080,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 36.011,
+      "before": {
+        "rssMiB": 378.296875,
+        "fps": 60,
+        "position": 268.82665881199677,
+        "canvasBytes": 115125264,
+        "rasterBytes": 25084716,
+        "projectedBytes": 33534180
+      },
+      "after": {
+        "rssMiB": 294.34375,
+        "fps": 60,
+        "position": 268.8243639259971,
+        "canvasBytes": 71223552,
+        "rasterBytes": 24578080,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 37.013,
+      "before": {
+        "rssMiB": 380.359375,
+        "fps": 60,
+        "position": 276.9594588119971,
+        "canvasBytes": 115125264,
+        "rasterBytes": 25084716,
+        "projectedBytes": 33534180
+      },
+      "after": {
+        "rssMiB": 319.046875,
+        "fps": 60,
+        "position": 276.95716392599763,
+        "canvasBytes": 71223552,
+        "rasterBytes": 24578080,
+        "projectedBytes": 31986432
+      }
+    },
+    {
+      "seconds": 38.016,
+      "before": {
+        "rssMiB": 415.28125,
+        "fps": 60,
+        "position": 285.0922588119976,
+        "canvasBytes": 125601264,
+        "rasterBytes": 23849144,
+        "projectedBytes": 33020820
+      },
+      "after": {
+        "rssMiB": 321.1875,
+        "fps": 60,
+        "position": 285.0899639259982,
+        "canvasBytes": 73905408,
+        "rasterBytes": 24838576,
+        "projectedBytes": 33473448
+      }
+    },
+    {
+      "seconds": 39.011,
+      "before": {
+        "rssMiB": 402.671875,
+        "fps": 60,
+        "position": 293.225058811998,
+        "canvasBytes": 125601264,
+        "rasterBytes": 23849144,
+        "projectedBytes": 33020820
+      },
+      "after": {
+        "rssMiB": 307.359375,
+        "fps": 60,
+        "position": 293.22356392599863,
+        "canvasBytes": 73905408,
+        "rasterBytes": 24838576,
+        "projectedBytes": 33473448
+      }
+    },
+    {
+      "seconds": 40.015,
+      "before": {
+        "rssMiB": 404.78125,
+        "fps": 60,
+        "position": 301.3586588119986,
+        "canvasBytes": 125601264,
+        "rasterBytes": 23849144,
+        "projectedBytes": 33020820
+      },
+      "after": {
+        "rssMiB": 309.5625,
+        "fps": 60,
+        "position": 301.35636392599935,
+        "canvasBytes": 73905408,
+        "rasterBytes": 24838576,
+        "projectedBytes": 33473448
+      }
+    },
+    {
+      "seconds": 41.016,
+      "before": {
+        "rssMiB": 407.109375,
+        "fps": 60,
+        "position": 309.49145881199894,
+        "canvasBytes": 125601264,
+        "rasterBytes": 23849144,
+        "projectedBytes": 33020820
+      },
+      "after": {
+        "rssMiB": 311.53125,
+        "fps": 60,
+        "position": 309.4891639259997,
+        "canvasBytes": 73905408,
+        "rasterBytes": 24838576,
+        "projectedBytes": 33473448
+      }
+    },
+    {
+      "seconds": 42.012,
+      "before": {
+        "rssMiB": 407,
+        "fps": 60,
+        "position": 317.6242588119995,
+        "canvasBytes": 125601264,
+        "rasterBytes": 23849144,
+        "projectedBytes": 33020820
+      },
+      "after": {
+        "rssMiB": 320.609375,
+        "fps": 60,
+        "position": 317.62276392600046,
+        "canvasBytes": 73905408,
+        "rasterBytes": 24838576,
+        "projectedBytes": 33473448
+      }
+    },
+    {
+      "seconds": 43.011,
+      "before": {
+        "rssMiB": 408.953125,
+        "fps": 60,
+        "position": 325.757058812,
+        "canvasBytes": 121354992,
+        "rasterBytes": 24148496,
+        "projectedBytes": 33430752
+      },
+      "after": {
+        "rssMiB": 322.359375,
+        "fps": 60,
+        "position": 325.755563926001,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 44.01,
+      "before": {
+        "rssMiB": 410.859375,
+        "fps": 60,
+        "position": 333.8898588120006,
+        "canvasBytes": 121354992,
+        "rasterBytes": 24148496,
+        "projectedBytes": 33430752
+      },
+      "after": {
+        "rssMiB": 324.109375,
+        "fps": 60,
+        "position": 333.88836392600155,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 45.012,
+      "before": {
+        "rssMiB": 412.78125,
+        "fps": 60,
+        "position": 342.02345881200114,
+        "canvasBytes": 121354992,
+        "rasterBytes": 24148496,
+        "projectedBytes": 33430752
+      },
+      "after": {
+        "rssMiB": 325.859375,
+        "fps": 60,
+        "position": 342.02116392600203,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 46.012,
+      "before": {
+        "rssMiB": 414.671875,
+        "fps": 60,
+        "position": 350.15705881200165,
+        "canvasBytes": 121354992,
+        "rasterBytes": 24148496,
+        "projectedBytes": 33430752
+      },
+      "after": {
+        "rssMiB": 327.515625,
+        "fps": 60,
+        "position": 350.15396392600263,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 47.015,
+      "before": {
+        "rssMiB": 420.328125,
+        "fps": 60,
+        "position": 358.2890588120023,
+        "canvasBytes": 128897712,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 329.109375,
+        "fps": 60,
+        "position": 358.28756392600314,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 48.012,
+      "before": {
+        "rssMiB": 421.640625,
+        "fps": 60,
+        "position": 366.42265881200285,
+        "canvasBytes": 128897712,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 330.65625,
+        "fps": 60,
+        "position": 366.4211639260036,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 49.012,
+      "before": {
+        "rssMiB": 423.5625,
+        "fps": 60,
+        "position": 374.5554588120034,
+        "canvasBytes": 128897712,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 332.234375,
+        "fps": 60,
+        "position": 374.5531639260042,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 50.013,
+      "before": {
+        "rssMiB": 424.40625,
+        "fps": 60,
+        "position": 382.689058812004,
+        "canvasBytes": 128897712,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 332.015625,
+        "fps": 60,
+        "position": 382.6859639260048,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 51.013,
+      "before": {
+        "rssMiB": 425.59375,
+        "fps": 60,
+        "position": 390.82105881200454,
+        "canvasBytes": 128897712,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 333.609375,
+        "fps": 60,
+        "position": 390.8195639260054,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 52.01,
+      "before": {
+        "rssMiB": 425.359375,
+        "fps": 60,
+        "position": 398.95465881200505,
+        "canvasBytes": 121354992,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 335.34375,
+        "fps": 60,
+        "position": 398.9523639260059,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 53.011,
+      "before": {
+        "rssMiB": 426.046875,
+        "fps": 60,
+        "position": 407.0874588120055,
+        "canvasBytes": 121354992,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 334.171875,
+        "fps": 60,
+        "position": 407.08596392600646,
+        "canvasBytes": 77271696,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 54.013,
+      "before": {
+        "rssMiB": 419.78125,
+        "fps": 60,
+        "position": 415.22025881200597,
+        "canvasBytes": 118058544,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 335.703125,
+        "fps": 60,
+        "position": 415.21876392600683,
+        "canvasBytes": 73905408,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 55.01,
+      "before": {
+        "rssMiB": 420.21875,
+        "fps": 60,
+        "position": 423.3538588120065,
+        "canvasBytes": 113588784,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 337.078125,
+        "fps": 60,
+        "position": 423.35156392600726,
+        "canvasBytes": 69435648,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 56.013,
+      "before": {
+        "rssMiB": 427.796875,
+        "fps": 60,
+        "position": 431.4866588120071,
+        "canvasBytes": 113588784,
+        "rasterBytes": 24263348,
+        "projectedBytes": 30260448
+      },
+      "after": {
+        "rssMiB": 338.90625,
+        "fps": 60,
+        "position": 431.48436392600763,
+        "canvasBytes": 69435648,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 57.012,
+      "before": {
+        "rssMiB": 428.1875,
+        "fps": 60,
+        "position": 439.6194588120075,
+        "canvasBytes": 121131504,
+        "rasterBytes": 24331560,
+        "projectedBytes": 30874356
+      },
+      "after": {
+        "rssMiB": 340.234375,
+        "fps": 60,
+        "position": 439.6171639260082,
+        "canvasBytes": 69435648,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 58.007,
+      "before": {
+        "rssMiB": 428.5625,
+        "fps": 60,
+        "position": 447.7530588120079,
+        "canvasBytes": 121131504,
+        "rasterBytes": 24331560,
+        "projectedBytes": 30874356
+      },
+      "after": {
+        "rssMiB": 341.640625,
+        "fps": 60,
+        "position": 447.75076392600886,
+        "canvasBytes": 69435648,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 59.013,
+      "before": {
+        "rssMiB": 429.953125,
+        "fps": 60,
+        "position": 455.8850588120084,
+        "canvasBytes": 121131504,
+        "rasterBytes": 24331560,
+        "projectedBytes": 30874356
+      },
+      "after": {
+        "rssMiB": 344.421875,
+        "fps": 60,
+        "position": 455.88356392600923,
+        "canvasBytes": 69435648,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 60.013,
+      "before": {
+        "rssMiB": 430.40625,
+        "fps": 60,
+        "position": 464.017858812009,
+        "canvasBytes": 121131504,
+        "rasterBytes": 24331560,
+        "projectedBytes": 30874356
+      },
+      "after": {
+        "rssMiB": 346.09375,
+        "fps": 60,
+        "position": 464.0163639260098,
+        "canvasBytes": 69435648,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 61.013,
+      "before": {
+        "rssMiB": 420.703125,
+        "fps": 60,
+        "position": 472.1522588120096,
+        "canvasBytes": 110655504,
+        "rasterBytes": 24331560,
+        "projectedBytes": 30874356
+      },
+      "after": {
+        "rssMiB": 345.125,
+        "fps": 60,
+        "position": 472.1491639260103,
+        "canvasBytes": 66753792,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 62.012,
+      "before": {
+        "rssMiB": 421.078125,
+        "fps": 60,
+        "position": 480.2842588120102,
+        "canvasBytes": 110655504,
+        "rasterBytes": 24331560,
+        "projectedBytes": 30874356
+      },
+      "after": {
+        "rssMiB": 346.453125,
+        "fps": 60,
+        "position": 480.2827639260109,
+        "canvasBytes": 66753792,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 63.012,
+      "before": {
+        "rssMiB": 421.140625,
+        "fps": 60,
+        "position": 488.4178588120107,
+        "canvasBytes": 110655504,
+        "rasterBytes": 24331560,
+        "projectedBytes": 30874356
+      },
+      "after": {
+        "rssMiB": 348.078125,
+        "fps": 60,
+        "position": 488.4147639260115,
+        "canvasBytes": 66753792,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 64.014,
+      "before": {
+        "rssMiB": 421.765625,
+        "fps": 60,
+        "position": 496.55065881201114,
+        "canvasBytes": 110655504,
+        "rasterBytes": 24331560,
+        "projectedBytes": 30874356
+      },
+      "after": {
+        "rssMiB": 350.265625,
+        "fps": 60,
+        "position": 496.41556392601194,
+        "canvasBytes": 66753792,
+        "rasterBytes": 23569640,
+        "projectedBytes": 30735972
+      }
+    },
+    {
+      "seconds": 65.014,
+      "before": {
+        "rssMiB": 428.234375,
+        "fps": 60,
+        "position": 504.6842588120116,
+        "canvasBytes": 113951952,
+        "rasterBytes": 24611768,
+        "projectedBytes": 33512148
+      },
+      "after": {
+        "rssMiB": 354.390625,
+        "fps": 60,
+        "position": 504.54836392601254,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 66.012,
+      "before": {
+        "rssMiB": 432.59375,
+        "fps": 60,
+        "position": 512.8170588120123,
+        "canvasBytes": 121494672,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 355.21875,
+        "fps": 60,
+        "position": 512.6811639260133,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 67.012,
+      "before": {
+        "rssMiB": 432.9375,
+        "fps": 60,
+        "position": 520.9490588120142,
+        "canvasBytes": 121494672,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 355.515625,
+        "fps": 60,
+        "position": 520.8147639260151,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 68.015,
+      "before": {
+        "rssMiB": 433.125,
+        "fps": 60,
+        "position": 528.9498588120158,
+        "canvasBytes": 121494672,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 355.953125,
+        "fps": 60,
+        "position": 528.947563926017,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 69.014,
+      "before": {
+        "rssMiB": 433.125,
+        "fps": 60,
+        "position": 528.9498588120158,
+        "canvasBytes": 121494672,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 356.171875,
+        "fps": 60,
+        "position": 537.0803639260187,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 70.013,
+      "before": {
+        "rssMiB": 433.125,
+        "fps": 60,
+        "position": 537.0826588120176,
+        "canvasBytes": 121494672,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 356.453125,
+        "fps": 60,
+        "position": 545.2139639260205,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 71.015,
+      "before": {
+        "rssMiB": 426.015625,
+        "fps": 60,
+        "position": 545.2154588120194,
+        "canvasBytes": 121494672,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 356.8125,
+        "fps": 60,
+        "position": 553.3467639260222,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 72.011,
+      "before": {
+        "rssMiB": 426.328125,
+        "fps": 60,
+        "position": 553.3482588120212,
+        "canvasBytes": 113951952,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 357.234375,
+        "fps": 60,
+        "position": 561.4795639260241,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 73.012,
+      "before": {
+        "rssMiB": 426.796875,
+        "fps": 60,
+        "position": 561.4810588120231,
+        "canvasBytes": 113951952,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 357.71875,
+        "fps": 60,
+        "position": 569.612363926026,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 74.015,
+      "before": {
+        "rssMiB": 427.046875,
+        "fps": 60,
+        "position": 569.6138588120249,
+        "canvasBytes": 113951952,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 357.9375,
+        "fps": 60,
+        "position": 577.7451639260278,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    },
+    {
+      "seconds": 75.013,
+      "before": {
+        "rssMiB": 435.703125,
+        "fps": 60,
+        "position": 577.7474588120266,
+        "canvasBytes": 113951952,
+        "rasterBytes": 24665624,
+        "projectedBytes": 29903580
+      },
+      "after": {
+        "rssMiB": 357.25,
+        "fps": 60,
+        "position": 585.8787639260296,
+        "canvasBytes": 70120080,
+        "rasterBytes": 23945596,
+        "projectedBytes": 29799144
+      }
+    }
+  ],
+  "errors": [],
+  "before": {
+    "median": 419.78125,
+    "peak": 461.859375
+  },
+  "after": {
+    "median": 320.609375,
+    "peak": 372.6875
+  }
+}

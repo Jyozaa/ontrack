@@ -106,7 +106,7 @@ test('streamed raster caches stay bounded and revisiting a section reproduces th
   );
   const stats = await page.evaluate(() => window.__ontrack!.stats()!);
   expect(stats.chunks).toBeLessThanOrEqual(
-    5 * (Math.ceil((stats.width * 600) / stats.height / 384) + 1),
+    4 * (Math.ceil((stats.width * 600) / stats.height / 384) + 1),
   );
 });
 

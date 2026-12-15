@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 const phase = process.argv[2] ?? 'after',
   seconds = Number(process.argv[3] ?? 180),
-  out = '.verification/compartment/' + phase;
+  out = (process.env.ONTRACK_PROFILE_ROOT ?? '.verification/compartment') + '/' + phase;
 await fs.mkdir(out, { recursive: true });
 const browser = await chromium.launch({
   args: ['--use-angle=metal', '--enable-gpu', '--enable-precise-memory-info'],
@@ -92,7 +92,7 @@ while (Date.now() - start < seconds * 1000) {
   samples.push(sample);
   last = now;
   lastProcesses = proc;
-  if (sample.stats?.birds > 0 && !birdCapture) {
+  if (process.env.ONTRACK_SNAPSHOT_BIRDS !== '0' && sample.stats?.birds > 0 && !birdCapture) {
     await page.screenshot({ path: out + '/birds.png' });
     birdCapture = true;
   }

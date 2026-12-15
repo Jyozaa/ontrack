@@ -13,7 +13,9 @@ export function shoreline(x: number, near: boolean, seed: number) {
   const c = composition(x, seed);
   if (near)
     return 595 - 146 * smooth(0.24, 0.81, c.forest) - 38 * field(x, 410, 321, seed) + 24 * c.open;
-  return 355 + 43 * field(x, 820, 322, seed) + 20 * field(x, 205, 323, seed) - 22 * c.cliff;
+  return (
+    338 + 47 * field(x, 930, 322, seed) + 13 * field(x, 255, 323, seed) - 17 * c.cliff + 14 * c.open
+  );
 }
 export function rasterShoreline(x: number, near: boolean, seed: number) {
   return Math.ceil(shoreline(Math.floor(x), near, seed));
@@ -48,25 +50,26 @@ export function bankPlants(index: number, near: boolean, seed: number): Plant[] 
       r(2) <
         (near
           ? smooth(0.35, 0.85, region.forest) * 0.33
-          : (0.28 + region.forest * 0.65) * (0.5 + field(x, 230, 332, seed) * 0.75)) &&
+          : (0.1 + smooth(0.25, 0.79, region.forest) * 0.77) *
+            (0.37 + field(x, 207, 332, seed) * 0.84)) &&
       slope < 0.7
     ) {
       plants.push({
         id: i * 10,
         x,
         y,
-        height: (near ? 130 : 32) + r(4) * (near ? 190 : 48),
+        height: (near ? 130 : 23) + r(4) * (near ? 190 : 40),
         kind: r(5) > 0.55 ? 'fir' : 'pine',
         variant: Math.floor(r(6) * 6),
         phase: r(7) * 6.28,
       });
     }
-    if (i % 3 === 0 && region.cliff > 0.36)
+    if (i % 3 === 0 && region.cliff > (near ? 0.36 : 0.54))
       plants.push({
         id: i * 10 + 1,
         x: x + 14,
         y: near ? edge + 48 : edge + 3,
-        height: near ? 30 + r(8) * 37 : 12 + r(8) * 18,
+        height: near ? 30 + r(8) * 37 : 8 + r(8) * 17,
         kind: 'rock',
         variant: Math.floor(r(9) * 4),
         phase: 0,

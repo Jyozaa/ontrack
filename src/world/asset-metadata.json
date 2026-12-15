@@ -182,8 +182,8 @@
     "footWidth": 1
   },
   "grass-2": {
-    "width": 64,
-    "height": 18,
+    "width": 386,
+    "height": 26,
     "contacts": [],
     "anchorX": 0.4922,
     "footWidth": 1
@@ -223,6 +223,20 @@
     "anchorX": 0.4993,
     "footWidth": 1
   },
+  "meadow-bank": {
+    "width": 726,
+    "height": 77,
+    "contacts": [],
+    "anchorX": 0.5371,
+    "footWidth": 0.6928
+  },
+  "meadow-valley": {
+    "width": 766,
+    "height": 92,
+    "contacts": [],
+    "anchorX": 0.513,
+    "footWidth": 0.3368
+  },
   "reeds": {
     "width": 46,
     "height": 47,
@@ -244,12 +258,19 @@
     "anchorX": 0.4718,
     "footWidth": 0.2101
   },
-  "seat-taupe": {
-    "width": 236,
-    "height": 244,
+  "saddle": {
+    "width": 1126,
+    "height": 193,
     "contacts": [],
-    "anchorX": 0.5132,
-    "footWidth": 0.8729
+    "anchorX": 0.5803,
+    "footWidth": 0.3943
+  },
+  "seat-russet": {
+    "width": 198,
+    "height": 188,
+    "contacts": [],
+    "anchorX": 0.5025,
+    "footWidth": 0.8586
   },
   "slope-1": {
     "width": 730,
@@ -735,13 +756,6 @@
     "anchorX": 0.4893,
     "footWidth": 0.7563
   },
-  "wood-jamb": {
-    "width": 30,
-    "height": 93,
-    "contacts": [],
-    "anchorX": 0.4833,
-    "footWidth": 0.8
-  },
   "wood-panel": {
     "width": 226,
     "height": 167,
@@ -749,19 +763,12 @@
     "anchorX": 0.4978,
     "footWidth": 0.9735
   },
-  "wood-rail": {
-    "width": 262,
-    "height": 31,
+  "wood-reveal": {
+    "width": 556,
+    "height": 182,
     "contacts": [],
-    "anchorX": 0.5,
-    "footWidth": 1
-  },
-  "wood-sill": {
-    "width": 186,
-    "height": 54,
-    "contacts": [],
-    "anchorX": 0.4919,
-    "footWidth": 0.9355
+    "anchorX": 0.4991,
+    "footWidth": 0.9892
   },
   "wood-wall": {
     "width": 134,

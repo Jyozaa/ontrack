@@ -1,0 +1,72 @@
+{
+  "before": {
+    "seconds": 120.003,
+    "frameIntervals": {
+      "count": 7199,
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 33.30000000000291
+    },
+    "mainThreadPercent": [
+      2.9576309559681992,
+      5.246161297015464
+    ],
+    "browserCpuPercent": 69.7286115739001,
+    "rendererRssMiB": [
+      248.984375,
+      444.484375
+    ],
+    "heapMiB": [
+      7.29962158203125,
+      7.868293762207031,
+      8.068706512451172,
+      8.115398406982422
+    ],
+    "maxChunks": 20,
+    "maxRasterMiB": 23.922649383544922,
+    "maxProjectedMiB": 31.98068618774414,
+    "maxTrackedCanvasMiB": 127.52215576171875,
+    "idle": {
+      "seconds": 10.00296199999866,
+      "frames": 0,
+      "mainThreadPercent": 0.3104680393667764
+    },
+    "errors": []
+  },
+  "after": {
+    "seconds": 120.002,
+    "frameIntervals": {
+      "count": 7199,
+      "median": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 33.40000000000873
+    },
+    "mainThreadPercent": [
+      2.48502549970156,
+      3.781651230268506
+    ],
+    "browserCpuPercent": 62.70155585980329,
+    "rendererRssMiB": [
+      427.234375,
+      476.5
+    ],
+    "heapMiB": [
+      7.240352630615234,
+      7.746360778808594,
+      8.017044067382812,
+      8.050384521484375
+    ],
+    "maxChunks": 16,
+    "maxRasterMiB": 23.72146987915039,
+    "maxProjectedMiB": 31.922767639160156,
+    "maxTrackedCanvasMiB": 78.28775024414062,
+    "idle": {
+      "seconds": 10.002441000004183,
+      "frames": 0,
+      "mainThreadPercent": 0.21397776802672913
+    },
+    "errors": []
+  }
+}

@@ -1,28 +1,68 @@
 import type { AssetLibrary } from './assets';
 import type { SpriteName } from '../world/catalog';
 import { surface } from './surface';
-import { aperturePath, compartmentLayout, type CompartmentLayout, type Rect } from './compartment';
+import { compartmentLayout, type CompartmentLayout, type Rect } from './compartment';
+
+const revealCaps = [94, 70] as const;
 
 export class Carriage {
   private buffer = surface(1, 1);
   private signature = '';
   private geometry: CompartmentLayout | null = null;
   private aperture: Path2D | null = null;
+  private openingBottom = 0;
+
   constructor(private art: AssetLibrary) {}
+
   private layout(width: number, height: number) {
     if (this.geometry?.width !== width || this.geometry?.height !== height) {
       this.geometry = compartmentLayout(width, height);
-      this.aperture = aperturePath(this.geometry);
+      this.measureOpening(this.geometry);
     }
     return this.geometry;
   }
-  clipWindow(ctx: CanvasRenderingContext2D) {
-    const scale = ctx.getTransform().a;
-    this.layout(ctx.canvas.width, ctx.canvas.height);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clip(this.aperture!);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+  private measureOpening({ reveal, unit }: CompartmentLayout) {
+    const mask = surface(reveal.width, reveal.height, true);
+    this.joinery(
+      mask,
+      this.image('wood-reveal', false),
+      { ...reveal, x: 0, y: 0 },
+      unit,
+      ...revealCaps,
+    );
+    const middle = Math.floor(reveal.width / 2);
+    const { data } = mask.getImageData(0, 0, reveal.width, reveal.height);
+    mask.canvas.width = 1;
+    const aperture = new Path2D();
+    this.openingBottom = 0;
+    // Read the connected opening between opaque rails. The authored alpha becomes the weather clip.
+    let entered = false;
+    for (let y = Math.round(unit * 18); y < reveal.height - Math.round(unit * 18); y++) {
+      const offset = y * reveal.width * 4 + 3;
+      if (data[offset + middle * 4]) {
+        if (entered) break;
+        continue;
+      }
+      entered = true;
+      let left = middle,
+        right = middle + 1;
+      while (left > 0 && !data[offset + (left - 1) * 4]) left--;
+      while (right < reveal.width && !data[offset + right * 4]) right++;
+      aperture.rect(reveal.x + left, reveal.y + y, right - left, 1);
+      this.openingBottom = reveal.y + y + 1;
+    }
+    this.aperture = aperture;
   }
+
+  clipWindow(ctx: CanvasRenderingContext2D, sway: number) {
+    const transform = ctx.getTransform();
+    const l = this.layout(ctx.canvas.width, ctx.canvas.height);
+    ctx.setTransform(1, 0, 0, 1, 0, Math.round(sway * l.unit));
+    ctx.clip(this.aperture!);
+    ctx.setTransform(transform);
+  }
+
   private image(name: SpriteName, night: boolean) {
     const img = this.art.get(name);
     return this.art.raster(name, img.width - 6, img.height - 6, night, {
@@ -32,124 +72,77 @@ export class Carriage {
       height: img.height - 6,
     });
   }
-  private tile(ctx: CanvasRenderingContext2D, image: HTMLCanvasElement, rect: Rect, unit: number) {
-    if (rect.width <= 0 || rect.height <= 0) return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(rect.x, rect.y, rect.width, rect.height);
-    ctx.clip();
-    const w = Math.max(1, Math.round(image.width * unit)),
-      h = Math.max(1, Math.round(image.height * unit));
-    for (let y = rect.y; y < rect.y + rect.height; y += h)
-      for (let x = rect.x; x < rect.x + rect.width; x += w) ctx.drawImage(image, x, y, w, h);
-    ctx.restore();
-  }
-  private rail(ctx: CanvasRenderingContext2D, image: HTMLCanvasElement, rect: Rect, unit: number) {
-    const cap = 16,
-      edge = Math.round(cap * unit),
-      h = Math.round(image.height * unit),
-      span = image.width - 2 * cap,
-      tileWidth = Math.max(1, Math.round(span * unit));
-    ctx.drawImage(image, 0, 0, cap, image.height, rect.x, rect.y, edge, h);
-    ctx.drawImage(
-      image,
-      image.width - cap,
-      0,
-      cap,
-      image.height,
-      rect.x + rect.width - edge,
-      rect.y,
-      edge,
-      h,
-    );
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(rect.x + edge, rect.y, rect.width - edge * 2, h);
-    ctx.clip();
-    for (let x = rect.x + edge; x < rect.x + rect.width - edge; x += tileWidth)
-      ctx.drawImage(image, cap, 0, span, image.height, x, rect.y, tileWidth, h);
-    ctx.restore();
-  }
-  private panel(ctx: CanvasRenderingContext2D, image: HTMLCanvasElement, rect: Rect, u: number) {
-    const cap = 24,
-      srcX = [0, cap, image.width - cap, image.width],
-      srcY = [0, cap, image.height - cap, image.height];
-    const d = Math.round(cap * u),
-      dx = [rect.x, rect.x + d, rect.x + rect.width - d, rect.x + rect.width],
-      dy = [rect.y, rect.y + d, rect.y + rect.height - d, rect.y + rect.height];
+
+  private joinery(
+    ctx: CanvasRenderingContext2D,
+    art: HTMLCanvasElement,
+    rect: Rect,
+    unit: number,
+    cap: number,
+    topCap = cap,
+  ) {
+    // Preserve the curved returns while giving portrait windows more glass.
+    const dxCap = Math.min(Math.round(cap * unit), Math.floor(rect.width * 0.18));
+    const dyCap = Math.min(Math.round(topCap * unit), Math.floor((rect.height - 1) / 2));
+    const sx = [0, cap, art.width - cap, art.width];
+    const sy = [0, topCap, art.height - topCap, art.height];
+    const dx = [rect.x, rect.x + dxCap, rect.x + rect.width - dxCap, rect.x + rect.width];
+    const dy = [rect.y, rect.y + dyCap, rect.y + rect.height - dyCap, rect.y + rect.height];
     for (let row = 0; row < 3; row++)
-      for (let col = 0; col < 3; col++) {
-        const sw = srcX[col + 1] - srcX[col],
-          sh = srcY[row + 1] - srcY[row];
-        // Centre and straight mouldings repeat at their authored scale. Corners never stretch.
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(dx[col], dy[row], dx[col + 1] - dx[col], dy[row + 1] - dy[row]);
-        ctx.clip();
-        const tw = Math.round(sw * u),
-          th = Math.round(sh * u);
-        for (let y = dy[row]; y < dy[row + 1]; y += th)
-          for (let x = dx[col]; x < dx[col + 1]; x += tw)
-            ctx.drawImage(image, srcX[col], srcY[row], sw, sh, x, y, tw, th);
-        ctx.restore();
-      }
+      for (let col = 0; col < 3; col++)
+        ctx.drawImage(
+          art,
+          sx[col],
+          sy[row],
+          sx[col + 1] - sx[col],
+          sy[row + 1] - sy[row],
+          dx[col],
+          dy[row],
+          dx[col + 1] - dx[col],
+          dy[row + 1] - dy[row],
+        );
   }
+
   private paint(
     ctx: CanvasRenderingContext2D,
     l: CompartmentLayout,
     night: boolean,
     open: boolean,
   ) {
-    const u = l.unit,
-      px = (v: number) => Math.round(v * u),
-      a = l.aperture;
-    ctx.fillStyle = night ? '#2b2823' : '#46392e';
-    ctx.fillRect(0, -px(3), l.width, l.height + px(6));
-    this.tile(
-      ctx,
-      this.image('wood-wall', night),
-      { x: 0, y: -px(3), width: l.width, height: l.height + px(6) },
-      u,
-    );
-    const rail = this.image('wood-rail', night),
-      jamb = this.image('wood-jamb', night);
-    this.rail(ctx, rail, { x: 0, y: a.y - px(29), width: l.width, height: px(28) }, u);
-    this.tile(ctx, jamb, { x: a.x - px(24), y: a.y, width: px(24), height: a.height + px(8) }, u);
-    this.tile(ctx, jamb, { x: a.x + a.width, y: a.y, width: px(24), height: a.height + px(8) }, u);
-    const rings = [
-      [-17, night ? '#665746' : '#92775c'],
-      [-16, night ? '#3c352c' : '#67523e'],
-      [-11, night ? '#272723' : '#3c342b'],
-      [-5, night ? '#35332d' : '#564b3c'],
-      [-2, night ? '#4b4438' : '#9a896d'],
-    ] as const;
-    for (const [expand, colour] of rings) {
-      const shape = aperturePath(l, -expand);
-      const grain = ctx.createPattern(this.image('wood-wall', night), 'repeat')!;
-      grain.setTransform(new DOMMatrix().scale(u));
-      ctx.fillStyle = grain;
-      ctx.fill(shape);
-      ctx.globalAlpha = 0.82;
-      ctx.fillStyle = colour;
-      ctx.fill(shape);
-      ctx.globalAlpha = 1;
-    }
-    for (const rect of l.panels) this.panel(ctx, this.image('wood-panel', night), rect, u);
-    const sill = this.image('wood-sill', night);
-    this.rail(
-      ctx,
-      sill,
-      { x: a.x - px(9), y: a.y + a.height - px(1), width: a.width + px(18), height: px(40) },
-      u * 0.78,
-    );
+    const { unit, reveal } = l;
+    const px = (v: number) => Math.round(v * unit);
+    const wall = this.image('wood-wall', night);
+    const wallWidth = Math.round(wall.width * unit);
+    const wallHeight = Math.round(wall.height * unit);
+    for (let y = -px(3), row = 0; y < l.height + px(3); y += wallHeight, row++)
+      for (let x = 0, col = 0; x < l.width; x += wallWidth, col++) {
+        ctx.save();
+        ctx.translate(x + (col % 2 ? wallWidth : 0), y + (row % 2 ? wallHeight : 0));
+        ctx.scale(col % 2 ? -1 : 1, row % 2 ? -1 : 1);
+        ctx.drawImage(wall, 0, 0, wallWidth, wallHeight);
+        ctx.restore();
+      }
+    ctx.fillStyle = night ? '#17110f' : '#332019';
+    ctx.fillRect(0, reveal.y + reveal.height, l.width, px(3));
+    ctx.fillStyle = night ? '#31231d' : '#704831';
+    ctx.fillRect(0, reveal.y + reveal.height + px(3), l.width, px(2));
+    const panel = this.image('wood-panel', night);
+    for (const rect of l.panels) this.joinery(ctx, panel, rect, unit, 21);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
+    ctx.fill(this.aperture!);
+    ctx.globalCompositeOperation = 'source-over';
+
+    this.joinery(ctx, this.image('wood-reveal', night), reveal, unit, ...revealCaps);
     if (open) {
-      ctx.fillStyle = night ? '#4c514a' : '#70796b';
-      ctx.fillRect(a.x + px(4), a.y + a.height - px(2), a.width - px(8), px(2));
+      ctx.fillStyle = night ? '#393330' : '#755746';
+      ctx.fillRect(l.latch.x - px(10), this.openingBottom - px(2), l.latch.width + px(20), px(2));
     }
     const latch = this.image('brass-latch', night),
       r = l.latch;
     ctx.drawImage(latch, r.x, r.y, r.width, r.height);
   }
+
   draw(
     ctx: CanvasRenderingContext2D,
     _w: number,
@@ -158,8 +151,8 @@ export class Carriage {
     sway: number,
     open: boolean,
   ) {
-    const l = this.layout(ctx.canvas.width, ctx.canvas.height),
-      pad = Math.ceil(l.unit * 2);
+    const l = this.layout(ctx.canvas.width, ctx.canvas.height);
+    const pad = Math.ceil(l.unit * 2);
     const key = [l.width, l.height, Math.round(night * 32), light, open].join('/');
     if (key !== this.signature) {
       this.signature = key;
@@ -178,17 +171,11 @@ export class Carriage {
         c.globalAlpha = 1;
         shade.canvas.width = 1;
       }
-      c.globalCompositeOperation = 'destination-out';
-      c.fillStyle = '#000';
-      c.fill(this.aperture!);
-      c.globalCompositeOperation = 'source-over';
-      // Seats are foreground furniture, independent from the aperture cut.
       for (const variant of [false, true]) {
         if (variant && night <= 0.002) continue;
         c.globalAlpha = variant ? night : 1;
-        const seat = this.image('seat-taupe', variant),
-          left = l.seats.left,
-          right = l.seats.right;
+        const seat = this.image('seat-russet', variant);
+        const { left, right } = l.seats;
         c.drawImage(seat, left.x, left.y, left.width, left.height);
         c.save();
         c.translate(right.x + right.width, right.y);
@@ -197,28 +184,29 @@ export class Carriage {
         c.restore();
       }
       c.globalAlpha = 1;
-      // Geometry is mirrored; directional illumination remains in compartment coordinates.
-      c.globalCompositeOperation = 'source-atop';
-      const glow = c.createRadialGradient(
-        l.width * 0.24,
-        l.height * 0.28,
-        0,
-        l.width * 0.24,
-        l.height * 0.28,
-        l.height * 1.05,
-      );
-      glow.addColorStop(0, light ? '#f6d59a38' : '#f3e2bd0b');
-      glow.addColorStop(1, '#f3e2bd00');
-      c.fillStyle = glow;
-      c.fillRect(0, 0, l.width, l.height);
-      c.globalCompositeOperation = 'source-over';
+      if (light) {
+        c.globalCompositeOperation = 'source-atop';
+        const glow = c.createRadialGradient(
+          l.width * 0.26,
+          l.height * 0.7,
+          0,
+          l.width * 0.26,
+          l.height * 0.7,
+          l.height * 0.61,
+        );
+        glow.addColorStop(0, '#efbf7652');
+        glow.addColorStop(1, '#efbf7600');
+        c.fillStyle = glow;
+        c.fillRect(0, 0, l.width, l.height);
+        c.globalCompositeOperation = 'source-over';
+      }
     }
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.imageSmoothingEnabled = sway !== 0;
-    ctx.drawImage(this.buffer.canvas, 0, -pad + sway * l.unit);
+    ctx.drawImage(this.buffer.canvas, 0, -pad + Math.round(sway * l.unit));
     ctx.restore();
   }
+
   dispose() {
     this.buffer.canvas.width = 1;
     this.geometry = null;

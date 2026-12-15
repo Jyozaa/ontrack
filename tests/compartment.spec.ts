@@ -20,7 +20,7 @@ test('padded scenery cores match an unclipped region at fractional backing scale
       for (const seed of [17, 42]) {
         const scene = new Scenery(art);
         Object.assign(scene, { seed, scale, portrait: false });
-        for (const layer of ['mist', 'peaks', 'hills', 'shore', 'near']) {
+        for (const layer of ['mist', 'peaks', 'hills', 'shore']) {
           const index = 3,
             start = Math.round(index * 384 * scale),
             end = Math.round((index + 2) * 384 * scale);
@@ -35,14 +35,13 @@ test('padded scenery cores match an unclipped region at fractional backing scale
           const reference = make(),
             actual = make();
           reference.setTransform(scale, 0, 0, scale, -start, 0);
-          if (layer === 'near' || layer === 'shore')
-            scene.bank(reference, index, layer === 'near', false, 768);
+          if (layer === 'shore') scene.bank(reference, index, false, 768);
           else scene.distant(reference, index, layer, false, 768);
           reference.setTransform(1, 0, 0, 1, 0, 0);
-          if (layer === 'mist' || layer === 'hills') {
+          if (layer !== 'shore') {
             reference.globalCompositeOperation = 'source-atop';
-            reference.globalAlpha = layer === 'mist' ? 0.2 : 0.12;
-            reference.fillStyle = '#b7d2df';
+            reference.globalAlpha = layer === 'mist' ? 0.38 : layer === 'peaks' ? 0.15 : 0.19;
+            reference.fillStyle = '#a7bfcb';
             reference.fillRect(0, 0, reference.canvas.width, reference.canvas.height);
           }
           for (let i = index; i < index + 2; i++) {
@@ -163,4 +162,77 @@ test('the compartment remains pixel-stationary while the landscape travels', asy
   await expect
     .poll(() => page.evaluate(() => window.__ontrack!.stats()!.position))
     .toBeGreaterThan(position);
+});
+
+test('the exposed lake extends beneath the sill across the former near bank', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  const samples = await page.evaluate(async () => {
+    const module = '/src/scene/water.ts';
+    const { Lake } = await import(module);
+    const source = document.createElement('canvas');
+    const output = document.createElement('canvas');
+    source.width = output.width = 768;
+    source.height = output.height = 480;
+    const land = source.getContext('2d')!;
+    land.fillStyle = '#809894';
+    land.fillRect(0, 0, source.width, source.height);
+    const paint = output.getContext('2d')!;
+    const lake = new Lake();
+    const alpha: number[] = [];
+    for (const origin of [-450, 0, 1250, 2700]) {
+      paint.clearRect(0, 0, output.width, output.height);
+      lake.draw(paint, source, 0.8, origin, 0, 42, 0, 0);
+      for (const x of [44, 242, 452, 722])
+        for (const y of [110, 355, 415, 479]) alpha.push(paint.getImageData(x, y, 1, 1).data[3]);
+    }
+    lake.dispose();
+    return alpha;
+  });
+  expect(samples).toEqual(Array.from({ length: 16 }, () => [0, 255, 255, 255]).flat());
+});
+
+test('the upholstered backs sit on the outer edges and the cushions project inward', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  const orientation = await page.evaluate(async () => {
+    const assets = '/src/scene/assets.ts',
+      carriage = '/src/scene/carriage.ts';
+    const { AssetLibrary } = await import(assets);
+    const { Carriage } = await import(carriage);
+    const art = new AssetLibrary();
+    await art.load(() => {});
+    const train = new Carriage(art);
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    train.draw(ctx, 960, 0, false, 0, false);
+    const seat = art
+      .raster('seat-russet', 192, 182, false, { left: 3, top: 3, width: 192, height: 182 })
+      .getContext('2d');
+    const sample = (paint: CanvasRenderingContext2D, x: number, y: number) => [
+      ...paint.getImageData(x, y, 1, 1).data,
+    ];
+    // At unit scale the frame crops eleven pixels at the back and seven at the base.
+    const probes = [
+      [25, 65],
+      [138, 65],
+      [138, 141],
+    ].map(([x, y]) => {
+      const source = sample(seat, x, y);
+      const match = (at: number) => sample(ctx, at, 425 + y).every((v, i) => source[i] === v);
+      return [source[3], match(x - 11), match(959 - (x - 11))];
+    });
+    train.dispose();
+    art.dispose();
+    return probes;
+  });
+  expect(orientation).toEqual([
+    [255, true, true],
+    [0, false, false],
+    [255, true, true],
+  ]);
 });

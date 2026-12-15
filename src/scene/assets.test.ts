@@ -89,10 +89,13 @@ describe('shared sprite pixel grid', () => {
     expect(first.width).toBe(83);
     expect(first.height).toBe(152);
     expect(library.raster('spruce-1', 83.4, 151.7)).toBe(first);
-    expect(canvases[0].context.imageSmoothingEnabled).toBe(false);
-    library.raster('seat-taupe', 83.4, 151.7, false, { left: 0, top: 0, width: 40, height: 200 });
+    expect(canvases[0].context.imageSmoothingEnabled).toBe(true);
+    expect(canvases[0].context.drawImage).toHaveBeenCalledTimes(2);
+    library.raster('seat-russet', 83.4, 151.7, false, { left: 0, top: 0, width: 40, height: 200 });
     expect(canvases[1].width).toBe(83);
     expect(canvases[1].height).toBe(152);
+    expect(canvases[1].context.imageSmoothingEnabled).toBe(false);
+    expect(canvases[1].context.drawImage).toHaveBeenCalledTimes(1);
     for (let i = 0; i < 30; i++) library.raster('green-1', 1000 + i, 500);
     expect(library.rasterMemory).toBeLessThanOrEqual(24 * 1024 * 1024);
     const native = library.projected('green-1', 300, 100, 2.25);

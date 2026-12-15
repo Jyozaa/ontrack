@@ -1,23 +1,17 @@
 # Artwork provenance and preparation
 
-The active catalogue in `public/alpine/` contains **51 PNGs totalling 2,334,659 bytes**. All landscape and interior source artwork was generated originally for Ontrack with the built-in OpenAI image-generation tool, then extracted and prepared as game artwork. The bird strip is original hand-authored pixel data.
+The current alpine catalogue is in `public/alpine/`. Landscape and interior artwork was generated originally for Ontrack with the built-in OpenAI image tool. The bird strip is original hand-authored pixel data. Steam screenshots and trailer frames informed art direction. All runtime art comes from this project's own sources.
 
-## Current compartment artwork
+## Chestnut compartment and open lake
 
-[art/compartment](../art/compartment/) retains the original seat, joinery and outcrop source sheets and exact generation prompts. Separate runtime parts are `seat-taupe`, `wood-wall`, `wood-rail`, `wood-jamb`, `wood-sill`, `wood-panel` and `brass-latch`. The old five-strip `walnut.png` is removed from the active catalogue. Two natural rubble formations replace `terrain-1` and `terrain-2`, whose rectangular grass bases were visible in the reviewed build.
+[art/window-view](../art/window-view/) contains the original source images for the russet seat, chestnut reveal, two meadow profiles and snowy saddle. The artwork processor extracts hard alpha, sizes components onto the common logical grid and reduces the number of colours. Wall and panel pigments are reworked individually. A grass sample from the new valley illustration mirrors along both axes to make a join without a conspicuous recurring outcrop. The brass latch is retained from the previous compartment.
 
-The editable [bird-frames.json](../art/compartment/bird-frames.json) contains five 16 × 12 pixel matrices. The preparation script exports the 80 × 12 `bird-flight.png` strip. Aseprite automation was attempted, but its configured executable was absent on this machine. No Aseprite-authored file is claimed.
+The reveal carries directional light, wood texture and a transparent opening in one bitmap. The renderer lays out its separate corners and straight sections. The inner side faces and sill catch light, with deep shadows along the header and beneath the projecting lip. Both seats use one 192 × 182 side profile before padding. The renderer mirrors the right seat so the cushions face each other. A small blur applied to the fabric and frame during preparation smooths the internal shading, preserving a hard silhouette.
 
-Run `npm run assets:prepare`. The first script prepares retained refinement assets, including turf textures extracted from the historical bank source. `scripts/prepare-compartment-assets.mjs` then extracts current components, thresholds matte alpha, remaps material ramps, quantises colours and resizes with nearest sampling. It removes disconnected upper outcrop speckles and provides three transparent padding pixels around isolated parts. Wood and upholstery use 32-colour limits, terrain 64. The pipeline records dimensions, anchors, contact widths and terrain support samples in `src/world/asset-metadata.json`.
+Run `npm run assets:prepare` to rebuild the processed images and `npm run assets:validate` to check dimensions, coverage and alpha. Preparation starts from the historical sheets, then applies the current changes last. Complete isolated rebuilds start by copying the retained catalogue into a temporary folder. Each preparation script accepts source, output and metadata arguments. The current script's colour ramps, extraction coordinates and exact output sizes are in [prepare-window-view.mjs](../scripts/prepare-window-view.mjs).
 
-A temporary catalogue rebuild reproduced all 51 runtime PNGs and metadata byte-for-byte. Each preparation script accepts source/output/metadata arguments for isolated rebuilds. No external image service, API key or new runtime dependency is required.
+## Retained artwork
 
-## Retained landscape artwork
+[art/compartment](../art/compartment/) retains the earlier walnut successor artwork, outcrop sheets and original prompts. Its editable [bird-frames.json](../art/compartment/bird-frames.json) provides five 16 × 12 wing poses. The old seat and separate reveal strips are source history. Several close-bank sprites and their validation data remain in the catalogue. The renderer no longer draws that bank.
 
-[art/alpine-refinement](../art/alpine-refinement/) retains the earlier original sheets and prompts: green ranges, spruce variants, plants, debris, turf sources and the historical walnut interior. The walnut source is historical provenance only. Suitable snow massifs, forest groups, rocks, firs and clouds remain active. Initial prompts remain in [art-prompts.json](art-prompts.json).
-
-All displayed assets first rasterise to the same logical art grid at their intended world dimensions. The whole result then projects to native backing pixels once. Source-sheet resolution therefore does not determine displayed pixel density. Material detail varies deliberately: fine fabric weave, restrained wood grain, clustered needles, broad snow planes and small flowers. There is no global smoothing or blanket dithering.
-
-`npm run assets:validate` checks catalogue coverage, dimensions, alpha padding and terrain silhouettes, including long straight side/base runs. Turf textures are intentionally opaque. Other scenery sprites retain transparent backgrounds.
-
-Generated artwork is recorded as project artwork without a third-party pack licence or exclusivity claim. Supplied references and commercial media informed art direction and pacing. Their pixels are absent from runtime assets. Existing audio provenance remains in [audio.md](audio.md).
+[art/alpine-refinement](../art/alpine-refinement/) retains the earlier green mountain ranges, firs, plants, debris, illustrated banks and walnut artwork. Initial landscape prompts remain in [art-prompts.json](art-prompts.json). Existing audio provenance is in [audio.md](audio.md).

@@ -1,5 +1,7 @@
 # Compartment and alpine scenery refinement
 
+> Historical report for the implementation ending at `0546bfc`. See [the window view refinement](window-view-refinement.md) for the current carriage and landscape.
+
 Implemented on `pixel-art` from reviewed commit `18e4d94c7deec0ff9a97da5c4f39fffba012bde0`. The remote was fetched before work; it contained no newer implementation. Verification took place on 15 December 2026, Asia/Jakarta, on an Apple M2 Pro MacBook with 16 GiB unified memory and macOS 27.2.1, using the installed Playwright Chromium. This report supersedes the earlier walnut-carriage report. No additional biome, productivity feature, dependency or paid runtime service was introduced.
 
 ![Final compartment and alpine view](compartment/after/position-0.png)

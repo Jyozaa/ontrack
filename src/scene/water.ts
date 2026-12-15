@@ -13,38 +13,38 @@ uniform float night;
 uniform float rain;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);}
-vec2 shore(float x){
+float shore(float x){
  float column=floor(x*size.x/scale+origin)-floor(origin)+1.;
  vec4 a=texture2D(banks,vec2((column+.5)/bankSize,.5));
- return vec2(a.r*255.*256.+a.g*255.,a.b*255.*256.+a.a*255.)/32.;
+ return (a.r*255.*256.+a.g*255.)/32.;
 }
 void main(){
  vec2 uv=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
  vec2 p=uv*size/scale;
  p=vec2(floor(p.x+origin-.0001)+.5-origin,floor(p.y)+.5);
  uv.x=p.x*scale/size.x;
- vec2 edge=shore(uv.x);
- if(uv.y*size.y<floor(edge.x*scale+.5) || uv.y*size.y>floor(edge.y*scale+.5)){gl_FragColor=vec4(0.);return;}
- float distance=p.y-edge.x;
+ float edge=shore(uv.x);
+ if(uv.y*size.y<floor(edge*scale+.5)){gl_FragColor=vec4(0.);return;}
+ float distance=p.y-edge;
  vec2 world=vec2(p.x+origin,p.y);
  vec2 cells=floor(world/vec2(2.,1.));
  float broad=noise(world*vec2(.004,.014)+vec2(clock*.004,-clock*.003));
  float fine=noise(cells*vec2(.09,.23)+vec2(clock*.03,-clock*.022));
- float phase=sin(cells.y*.66+noise(world*.016)*6.+clock*.42);
+ float phase=sin(cells.y*.52+noise(world*.012)*8.+clock*.42);
  float broken=smoothstep(.64,.86,fine)*smoothstep(.88,.998,phase);
  float strength=min(1.,distance/36.);
  float dx=strength*(sin(world.y*.19+clock*.38+world.x*.007)*1.6+sin(world.y*.47-clock*.51)*1.1);
  float dy=strength*(sin(world.y*.23+clock*.32+world.x*.005)*1.1);
- float sampleY=max(0.,edge.x-distance*1.34+dy);
+ float sampleY=max(0.,edge-distance*1.34+dy);
  vec3 reflected=texture2D(picture,vec2(clamp(uv.x+dx*scale/size.x,0.,1.),sampleY*scale/size.y)).rgb;
- vec3 deep=mix(vec3(.19,.39,.48),vec3(.27,.49,.55),broad*.7+fine*.12);
+ vec3 deep=mix(vec3(.20,.37,.44),vec3(.31,.49,.52),broad*.7+fine*.12);
  deep=mix(deep,vec3(.055,.12,.20),night*.83);
- float fade=exp(-distance*.0055)*.67;
+ float fade=exp(-distance*.007)*.58;
  vec3 colour=mix(deep,reflected,fade);
- colour=mix(colour,mix(vec3(.78,.88,.84),vec3(.26,.40,.51),night),broken*(.28+rain*.18));
+ colour=mix(colour,mix(vec3(.78,.88,.84),vec3(.26,.40,.51),night),broken*(.16+rain*.18));
  float lip=exp(-distance*.58);
  colour=mix(colour,mix(vec3(.55,.72,.66),vec3(.15,.25,.30),night),lip*.27);
- float ring=sin(length(vec2(mod(world.x+11.,137.)-68.5,(world.y-edge.x)*2.8))*1.2-clock*1.6);
+ float ring=sin(length(vec2(mod(world.x+11.,137.)-68.5,(world.y-edge)*2.8))*1.2-clock*1.6);
  float shoreRipples=smoothstep(.97,1.,ring)*exp(-distance*.055)*fine;
  colour+=shoreRipples*.055;
  gl_FragColor=vec4(colour,1.);
@@ -68,19 +68,15 @@ export class Lake {
   private buffer: WebGLBuffer | null = null;
   private shoreData = new Uint8Array(0);
   private profileSeed = NaN;
-  private profiles = [
-    { keys: new Float64Array(0), values: new Uint16Array(0) },
-    { keys: new Float64Array(0), values: new Uint16Array(0) },
-  ];
-  private edge(x: number, near: boolean, seed: number) {
-    const cache = this.profiles[near ? 1 : 0],
-      world = Math.floor(x),
-      slot = ((world % cache.keys.length) + cache.keys.length) % cache.keys.length;
-    if (cache.keys[slot] !== world) {
-      cache.keys[slot] = world;
-      cache.values[slot] = rasterShoreline(world, near, seed) * 32;
+  private profile = { keys: new Float64Array(0), values: new Uint16Array(0) };
+  private edge(world: number, seed: number) {
+    const { keys, values } = this.profile;
+    const slot = ((world % keys.length) + keys.length) % keys.length;
+    if (keys[slot] !== world) {
+      keys[slot] = world;
+      values[slot] = rasterShoreline(world, false, seed) * 32;
     }
-    return cache.values[slot];
+    return values[slot];
   }
   private software: HTMLCanvasElement | null = null;
   private uniforms = new Map<string, WebGLUniformLocation | null>();
@@ -162,7 +158,6 @@ export class Lake {
     source: HTMLCanvasElement,
     scale: number,
     farLeft: number,
-    nearLeft: number,
     t: number,
     seed: number,
     night: number,
@@ -176,27 +171,22 @@ export class Lake {
     }
     const gl = this.gl;
     if (!gl) {
-      this.fallback(ctx, source, scale, farLeft, nearLeft, seed, t, night);
+      this.fallback(ctx, source, scale, farLeft, seed, t, night);
       return;
     }
     const columns = Math.ceil(width / scale) + 3;
     if (this.shoreData.length !== columns * 4 || this.profileSeed !== seed) {
       this.shoreData = new Uint8Array(columns * 4);
       this.profileSeed = seed;
-      for (const cache of this.profiles) {
-        cache.keys = new Float64Array(columns).fill(NaN);
-        cache.values = new Uint16Array(columns);
-      }
+      this.profile.keys = new Float64Array(columns).fill(NaN);
+      this.profile.values = new Uint16Array(columns);
     }
     const first = Math.floor(farLeft) - 1;
     for (let i = 0; i < columns; i++) {
-      const far = this.edge(first + i, false, seed),
-        near = this.edge(first + i + 0.5 - farLeft + nearLeft, true, seed) + 64;
+      const far = this.edge(first + i, seed);
       const offset = i * 4;
       this.shoreData[offset] = far >> 8;
       this.shoreData[offset + 1] = far & 255;
-      this.shoreData[offset + 2] = near >> 8;
-      this.shoreData[offset + 3] = near & 255;
     }
     gl.useProgram(this.program);
     gl.viewport(0, 0, width, height);
@@ -237,7 +227,6 @@ export class Lake {
     source: HTMLCanvasElement,
     scale: number,
     farLeft: number,
-    nearLeft: number,
     seed: number,
     t: number,
     night: number,
@@ -252,13 +241,12 @@ export class Lake {
     paint.imageSmoothingEnabled = false;
     paint.clearRect(0, 0, c.width, c.height);
     for (let x = 0; x < c.width; x += 12) {
-      const far = rasterShoreline(x / scale + farLeft, false, seed) * scale,
-        near = (rasterShoreline(x / scale + nearLeft, true, seed) + 2) * scale;
+      const far = rasterShoreline(x / scale + farLeft, false, seed) * scale;
       paint.fillStyle = night > 0.5 ? '#173343' : '#386c7d';
-      paint.fillRect(x, far, 12, near - far);
+      paint.fillRect(x, far, 12, c.height - far);
       paint.save();
       paint.beginPath();
-      paint.rect(x, far, 12, Math.max(0, near - far));
+      paint.rect(x, far, 12, Math.max(0, c.height - far));
       paint.clip();
       paint.globalAlpha = 0.48;
       paint.translate(Math.sin(t * 0.3 + x * 0.009) * scale * 0.5, far * 1.74);
@@ -282,10 +270,8 @@ export class Lake {
     this.canvas.removeEventListener('webglcontextrestored', this.restore);
     this.canvas.width = 1;
     this.shoreData = new Uint8Array(0);
-    for (const cache of this.profiles) {
-      cache.keys = new Float64Array(0);
-      cache.values = new Uint16Array(0);
-    }
+    this.profile.keys = new Float64Array(0);
+    this.profile.values = new Uint16Array(0);
     if (this.software) this.software.width = 1;
   }
 }

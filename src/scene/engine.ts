@@ -6,6 +6,7 @@ import { Scenery } from './scenery';
 import { preferences } from '../state/preferences';
 import { audio } from '../audio/mixer';
 import { HEIGHT, trainSpeed } from '../world/generation';
+import { filmGrain } from './surface';
 import { displaySize } from './camera';
 import { environmentTargets } from './atmosphere';
 export interface EngineStats {
@@ -52,6 +53,7 @@ export class JourneyEngine {
   private atmosphere = new Atmosphere();
   private canvas = document.createElement('canvas');
   private ctx: CanvasRenderingContext2D;
+  private grain: CanvasPattern;
   private observer: ResizeObserver;
   private unsubscribe: () => void;
   private ready = false;
@@ -77,6 +79,7 @@ export class JourneyEngine {
     const ctx = this.canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D is unavailable.');
     this.ctx = ctx;
+    this.grain = filmGrain(ctx);
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'An alpine lake seen from a train window');
     host.append(this.canvas);
@@ -222,9 +225,13 @@ export class JourneyEngine {
       this.atmosphere,
       !p.reducedMotion,
     );
+    const sway =
+      p.carriageMotion && !p.reducedMotion && this.speed > 0
+        ? Math.sin(this.elapsed * 0.76) * Math.min(0.18, this.speed / 80)
+        : 0;
     if (this.atmosphere.rain > 0.025 || this.atmosphere.wetness > 0.025) {
       this.ctx.save();
-      this.carriage.clipWindow(this.ctx);
+      this.carriage.clipWindow(this.ctx, sway);
       drawWeather(
         this.ctx,
         this.width,
@@ -236,10 +243,6 @@ export class JourneyEngine {
       );
       this.ctx.restore();
     }
-    const sway =
-      p.carriageMotion && !p.reducedMotion && this.speed > 0
-        ? Math.sin(this.elapsed * 0.76) * Math.min(0.18, this.speed / 80)
-        : 0;
     this.carriage.draw(
       this.ctx,
       this.width,
@@ -248,6 +251,11 @@ export class JourneyEngine {
       sway,
       p.windowOpen,
     );
+    this.ctx.save();
+    this.ctx.resetTransform();
+    this.ctx.fillStyle = this.grain;
+    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.restore();
     this.renderedFrames++;
     this.frames++;
     this.interval += raw;

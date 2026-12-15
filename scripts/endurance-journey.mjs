@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import fs from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 const duration = Number(process.argv[2] ?? 3600);
-const out = '.verification/refinement/endurance';
+const out = process.env.ONTRACK_ENDURANCE_DIR ?? '.verification/refinement/endurance';
 await fs.mkdir(out, { recursive: true });
 const browser = await chromium.launch({
   args: ['--use-angle=metal', '--enable-gpu', '--enable-precise-memory-info'],
@@ -26,7 +26,7 @@ await page.addInitScript(() =>
     JSON.stringify({ position: 0, speed: 0, seed: 42, view: 'standard' }),
   ),
 );
-await page.goto('http://127.0.0.1:4277');
+await page.goto(process.env.ONTRACK_RENDER_URL ?? 'http://127.0.0.1:4277');
 await page.locator('.app:not(.is-loading)').waitFor();
 await page.getByRole('button', { name: 'Listen to the journey', exact: true }).click();
 const cdp = await page.context().newCDPSession(page);
