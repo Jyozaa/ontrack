@@ -22,6 +22,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run assets:validate
+npm run assets:verify
 npm run validate:world
 npx playwright install chromium
 npm run test:e2e
@@ -33,6 +34,6 @@ Deploy the contents of `dist/` to a static HTTPS host. The relative Vite base su
 
 Balanced graphics use native backing pixels through DPR 3. Software graphics use a lower resolution Canvas water fallback. Every asset is rasterised onto the same logical art grid before compositing, keeping the textures at a consistent pixel density.
 
-The development and benchmark-only `window.__ontrack` interface changes preferences and reports rendering metrics. `npm run assets:prepare` rebuilds the refinement artwork from the committed source sheets. Browser verification scripts and their server setup are documented in [capture instructions](docs/window-view-refinement.md#reproduce-the-captures-and-benchmarks). Outputs go to `.verification/`.
+The development and benchmark-only `window.__ontrack` interface changes preferences and reports rendering metrics. `npm run assets:prepare` rebuilds the refinement artwork from the committed source sheets. See the [capture and benchmark instructions](docs/alpine-journey.md#reproduction). Outputs go to `.verification/`.
 
-Read [architecture](docs/design.md), [current refinement and comparisons](docs/sunlight.md), [asset provenance](docs/assets.md), [audio](docs/audio.md) and [verification](docs/sunlight.md#verification). This implementation is on the `pixel-art` branch for artistic review.
+Read [architecture](docs/design.md), [current refinement and comparisons](docs/alpine-journey.md), [asset provenance](docs/assets.md), [audio](docs/audio.md) and [verification](docs/alpine-journey.md#verification). This implementation is on the `pixel-art` branch for artistic review.

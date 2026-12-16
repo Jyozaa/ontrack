@@ -1,9 +1,34 @@
 import { rasterShoreline } from '../world/terrain';
 const vertex = 'attribute vec2 point;void main(){gl_Position=vec4(point,0.,1.);}';
+// A tile of broken wave crests. Two offsets cross at different speeds.
+// Both renderers sample the same data, at one texel per logical pixel.
+const waves = new Uint8Array(512 * 128 * 4);
+for (let y = 0; y < 128; y++)
+  for (let x = 0; x < 512; x++) {
+    const u = (x * Math.PI) / 256,
+      v = (y * Math.PI) / 64;
+    const swell = Math.sin(u * 3 + Math.sin(v * 2) * 1.7) + 0.6 * Math.cos(2 * u + 3 * v);
+    const chop =
+      Math.sin(u * 11 + v * 47 + Math.cos(6 * u + v * 29) * 2 + 3 * Math.sin(v * 11)) +
+      0.75 * Math.sin(7 * u - 53 * v + Math.sin(21 * u + v * 17) + 4 * Math.cos(v * 18));
+    const i = (y * 512 + x) * 4;
+    waves[i] = Math.round(127 + 72 * swell);
+    waves[i + 1] = Math.round(127 + 71 * chop);
+    waves[i + 2] = Math.max(0, Math.round((255 * (chop - 1.48)) / 0.27));
+    waves[i + 3] = 255;
+  }
+
+function waterColour(night: number, cover: number, golden: number) {
+  return [25, 148, 193].map((v, i) => {
+    const day = v + cover * [56, -25, -53][i] + golden * [89, -7, -42][i];
+    return day + night * ([14, 39, 67][i] - day);
+  });
+}
 const fragment = `
 precision highp float;
 uniform sampler2D picture;
 uniform sampler2D banks;
+uniform sampler2D waves;
 uniform vec2 size;
 uniform float scale;
 uniform float bankSize;
@@ -11,44 +36,37 @@ uniform float clock;
 uniform float origin;
 uniform float night;
 uniform float rain;
-float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);}
-float shore(float x){
- float column=floor(x*size.x/scale+origin)-floor(origin)+1.;
- vec4 a=texture2D(banks,vec2((column+.5)/bankSize,.5));
- return (a.r*255.*256.+a.g*255.)/32.;
-}
+uniform float golden;
+uniform float cover;
+uniform vec3 deep;
 void main(){
- vec2 uv=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
- vec2 p=uv*size/scale;
- p=vec2(floor(p.x+origin-.0001)+.5-origin,floor(p.y)+.5);
- uv.x=p.x*scale/size.x;
- float edge=shore(uv.x);
- if(uv.y*size.y<floor(edge*scale+.5)){gl_FragColor=vec4(0.);return;}
- float distance=p.y-edge;
- vec2 world=vec2(p.x+origin,p.y);
- vec2 cells=floor(world/vec2(2.,1.));
- float broad=noise(world*vec2(.004,.014)+vec2(clock*.004,-clock*.003));
- float fine=noise(cells*vec2(.09,.23)+vec2(clock*.03,-clock*.022));
- float phase=sin(cells.y*.52+noise(world*.012)*8.+clock*.42);
- float broken=smoothstep(.64,.86,fine)*smoothstep(.88,.998,phase);
- float strength=min(1.,distance/36.);
- float dx=strength*(sin(world.y*.19+clock*.38+world.x*.007)*1.6+sin(world.y*.47-clock*.51)*1.1);
- float dy=strength*(sin(world.y*.23+clock*.32+world.x*.005)*1.1);
- float sampleY=max(0.,edge-distance*1.34+dy);
- vec3 reflected=texture2D(picture,vec2(clamp(uv.x+dx*scale/size.x,0.,1.),sampleY*scale/size.y)).rgb;
- vec3 deep=mix(vec3(.015,.30,.49),vec3(.04,.61,.67),broad*.7+fine*.12);
- deep=mix(deep,vec3(.055,.12,.20),night*.83);
- float fade=exp(-distance*.008)*.65;
- vec3 colour=mix(deep,reflected,fade);
- colour=mix(colour,mix(vec3(.78,.88,.84),vec3(.26,.40,.51),night),broken*(.16+rain*.18));
- float lip=exp(-distance*.58);
- colour=mix(colour,mix(vec3(.55,.72,.66),vec3(.15,.25,.30),night),lip*.27);
- float ring=sin(length(vec2(mod(world.x+11.,137.)-68.5,(world.y-edge)*2.8))*1.2-clock*1.6);
- float shoreRipples=smoothstep(.97,1.,ring)*exp(-distance*.055)*fine;
- colour+=shoreRipples*.055;
- gl_FragColor=vec4(colour,1.);
+ float x=floor(gl_FragCoord.x/scale+origin-.0001);
+ float y=size.y-gl_FragCoord.y;
+ float column=x-floor(origin)+1.;
+ vec4 a=texture2D(banks,vec2((column+.5)/bankSize,.5));
+ float edge=(a.r*255.*256.+a.g*255.)/32.;
+ if(y<floor(edge*scale+.5)){gl_FragColor=vec4(0.);return;}
+ float d=max(0.,floor(y/scale)-edge);
+ float row=floor(y/scale);
+ vec3 w=texture2D(waves,(vec2(x+floor(clock*3.),row)+.5)/vec2(512.,128.)).rgb;
+ vec3 z=texture2D(waves,(vec2(-x+floor(clock*5.),row+57.)+.5)/vec2(512.,128.)).rgb;
+ float chop=w.g+z.g-1.;
+ float distortion=min(1.,d*.055)*(1.+rain*.7);
+ float dx=floor(chop*7.*distortion);
+ float dy=floor((z.g-w.g)*6.*distortion);
+ vec2 p=vec2(x+.5-origin+dx,edge-.5-d+dy);
+ vec3 land=texture2D(picture,p*scale/size).rgb;
+ float reflection=.54*exp(-d*.029)*(1.-rain*.44);
+ float sheen=(w.r-.5)*.11+chop*(.044+.03*rain);
+ float sparkle=(w.b*z.g+z.b*w.g)*(.32+.68*z.r);
+ float light=exp(-abs(gl_FragCoord.x/size.x-.61)*16.);
+ float glitter=sparkle*(.23+light*.53)*(1.-.6*cover);
+ float value=sheen*(1.-night*.53)+glitter*(1.-night*.82);
+ value+=.078*exp(-d*.43);
+ vec3 tint=mix(vec3(.81,1.,1.),vec3(1.,.66,.31),golden);
+ gl_FragColor=vec4(mix(deep,land,reflection)+value*tint,1.);
 }`;
+
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)!;
   gl.shaderSource(shader, source);
@@ -78,7 +96,9 @@ export class Lake {
     }
     return values[slot];
   }
+  private pixels: ImageData | null = null;
   private software: HTMLCanvasElement | null = null;
+  private softwareFrame = '';
   private uniforms = new Map<string, WebGLUniformLocation | null>();
   constructor() {
     this.canvas.addEventListener('webglcontextlost', this.lost);
@@ -123,17 +143,22 @@ export class Lake {
       const attr = gl.getAttribLocation(program, 'point');
       gl.enableVertexAttribArray(attr);
       gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
-      this.textures = [0, 1].map((i) => {
+      this.textures = [0, 1, 2].map((i) => {
         const texture = gl.createTexture()!;
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, i === 2 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, i === 2 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
         return texture;
       });
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 512, 128, 0, gl.RGBA, gl.UNSIGNED_BYTE, waves);
       for (const name of [
+        'waves',
+        'cover',
+        'golden',
+        'deep',
         'picture',
         'banks',
         'size',
@@ -147,6 +172,7 @@ export class Lake {
         this.uniforms.set(name, gl.getUniformLocation(program, name));
       gl.uniform1i(this.uniforms.get('picture')!, 0);
       gl.uniform1i(this.uniforms.get('banks')!, 1);
+      gl.uniform1i(this.uniforms.get('waves')!, 2);
       this.program = program;
       this.gl = gl;
     } catch {
@@ -162,18 +188,13 @@ export class Lake {
     seed: number,
     night: number,
     rain: number,
+    cover = rain,
+    golden = 0,
+    fog = 0,
   ) {
     const width = source.width,
       height = source.height;
-    if (this.canvas.width !== width || this.canvas.height !== height) {
-      this.canvas.width = width;
-      this.canvas.height = height;
-    }
     const gl = this.gl;
-    if (!gl) {
-      this.fallback(ctx, source, scale, farLeft, seed, t, night);
-      return;
-    }
     const columns = Math.ceil(width / scale) + 3;
     if (this.shoreData.length !== columns * 4 || this.profileSeed !== seed) {
       this.shoreData = new Uint8Array(columns * 4);
@@ -188,8 +209,22 @@ export class Lake {
       this.shoreData[offset] = far >> 8;
       this.shoreData[offset + 1] = far & 255;
     }
+    const deep = waterColour(night, cover, golden);
+    if (!gl) {
+      this.fallback(ctx, source, scale, farLeft, t, night, rain, cover, golden, fog, deep);
+      return;
+    }
+    // Even at the highest water level the far bank starts below row 300.
+    // Fragment coordinates run up from the bottom, so only allocate and
+    // shade the water strip. Sampling still uses the full landscape size.
+    const top = Math.floor(300 * scale);
+    if (this.canvas.width !== width || this.canvas.height !== height - top) {
+      this.canvas.width = width;
+      this.canvas.height = height - top;
+    }
     gl.useProgram(this.program);
-    gl.viewport(0, 0, width, height);
+    gl.uniform3f(this.uniforms.get('deep')!, deep[0] / 255, deep[1] / 255, deep[2] / 255);
+    gl.viewport(0, 0, width, height - top);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.textures[0]);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -212,6 +247,8 @@ export class Lake {
       bankSize: columns,
       clock: t,
       origin: farLeft,
+      cover,
+      golden,
       night,
       rain,
     }))
@@ -219,7 +256,7 @@ export class Lake {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.canvas, 0, 0);
+    ctx.drawImage(this.canvas, 0, top);
     ctx.restore();
   }
   private fallback(
@@ -227,38 +264,112 @@ export class Lake {
     source: HTMLCanvasElement,
     scale: number,
     farLeft: number,
-    seed: number,
     t: number,
     night: number,
+    rain: number,
+    cover: number,
+    golden: number,
+    fog: number,
+    deep: number[],
   ) {
+    // Read only the strip that can still contribute to reflections. The
+    // working bitmap and output live at logical resolution, even on Retina.
     this.software ??= document.createElement('canvas');
     const c = this.software;
-    if (c.width !== source.width || c.height !== source.height) {
-      c.width = source.width;
-      c.height = source.height;
+    const w = this.shoreData.length / 4,
+      first = Math.floor(farLeft) - 1;
+    const top = 300,
+      h = Math.ceil(source.height / scale) - top;
+    const start = first - farLeft;
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
+      this.pixels = null;
     }
-    const paint = c.getContext('2d')!;
+    // A fractional camera step moves the last logical bitmap with the
+    // bank. Repaint once a new column enters or either wave phase changes.
+    const a = Math.floor(t * 3),
+      b = Math.floor(t * 5);
+    const key = [
+      first,
+      source.width,
+      source.height,
+      scale,
+      this.profileSeed,
+      a,
+      b,
+      night,
+      rain,
+      cover,
+      golden,
+      fog,
+    ].join('/');
+    if (this.pixels && key === this.softwareFrame) {
+      this.blit(ctx, c, start, top, scale);
+      return;
+    }
+    this.softwareFrame = key;
+    const paint = c.getContext('2d', { willReadFrequently: true })!;
     paint.imageSmoothingEnabled = false;
-    paint.clearRect(0, 0, c.width, c.height);
-    for (let x = 0; x < c.width; x += 12) {
-      const far = rasterShoreline(x / scale + farLeft, false, seed) * scale;
-      paint.fillStyle = night > 0.5 ? '#173343' : '#087e95';
-      paint.fillRect(x, far, 12, c.height - far);
-      paint.save();
-      paint.beginPath();
-      paint.rect(x, far, 12, Math.max(0, c.height - far));
-      paint.clip();
-      paint.globalAlpha = 0.48;
-      paint.translate(Math.sin(t * 0.3 + x * 0.009) * scale * 0.5, far * 1.74);
-      paint.scale(1, -0.74);
-      paint.drawImage(source, x, 0, 12, far, x, 0, 12, far);
-      paint.restore();
+    paint.clearRect(0, 0, w, h);
+    paint.drawImage(source, -start, -191, source.width / scale, source.height / scale);
+    const land = paint.getImageData(0, 0, w, 190).data;
+    const result = (this.pixels ??= paint.createImageData(w, h));
+    const data = result.data;
+    const tint = [0.81 + 0.19 * golden, 1 - 0.34 * golden, 1 - 0.69 * golden];
+    for (let x = 0; x < w; x++) {
+      const edge = (this.shoreData[x * 4] * 256 + this.shoreData[x * 4 + 1]) / 32;
+      const light = Math.exp(-Math.abs(((x + start + 0.5) * scale) / source.width - 0.61) * 16);
+      let i = x * 4,
+        fade = 0.54 * (1 - rain * 0.44),
+        lip = 0.078;
+      for (let y = top; y < top + h; y++, i += 4 * w) {
+        const d = y - edge;
+        if (d < 0) {
+          data[i + 3] = 0;
+          continue;
+        }
+        const j = (((x + first + a) & 511) + 512 * (y & 127)) * 4,
+          k = (((-x - first + b) & 511) + 512 * ((y + 57) & 127)) * 4;
+        const wave = waves[j + 1] / 255,
+          cross = waves[k + 1] / 255;
+        const chop = wave + cross - 1;
+        const strength = Math.min(1, d * 0.055) * (1 + rain * 0.7);
+        const sx = Math.min(w - 3, Math.max(2, x + Math.floor(chop * 7 * strength)));
+        const sy = Math.max(0, edge - 192 - d + Math.floor((cross - wave) * 6 * strength));
+        const sample = (sy * w + sx) * 4;
+        const glint =
+          (waves[j + 2] * cross + waves[k + 2] * wave) *
+          (0.32 + (0.68 * waves[k]) / 255) *
+          (0.23 + light * 0.53) *
+          (1 - 0.6 * cover);
+        const sheen = (waves[j] / 255 - 0.5) * 0.11 + chop * (0.044 + 0.03 * rain);
+        const value = 255 * (sheen * (1 - night * 0.53) + lip) + glint * (1 - night * 0.82);
+        for (let channel = 0; channel < 3; channel++)
+          data[i + channel] =
+            deep[channel] + (land[sample + channel] - deep[channel]) * fade + value * tint[channel];
+        data[i + 3] = 255;
+        fade *= 0.9714165;
+        lip *= 0.650509;
+      }
     }
+    paint.putImageData(result, 0, 0);
+    this.blit(ctx, c, start, top, scale);
+  }
+  private blit(
+    ctx: CanvasRenderingContext2D,
+    c: HTMLCanvasElement,
+    start: number,
+    top: number,
+    scale: number,
+  ) {
     ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(c, 0, 0);
+    ctx.resetTransform();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(c, start * scale, top * scale, c.width * scale, c.height * scale);
     ctx.restore();
   }
+
   dispose() {
     const gl = this.gl;
     if (gl) {
@@ -273,5 +384,6 @@ export class Lake {
     this.profile.keys = new Float64Array(0);
     this.profile.values = new Uint16Array(0);
     if (this.software) this.software.width = 1;
+    this.pixels = null;
   }
 }

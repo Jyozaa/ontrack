@@ -1,14 +1,12 @@
 import { AssetLibrary } from './assets';
 import { Carriage } from './carriage';
-import { Atmosphere } from './atmosphere';
+import { Atmosphere, environmentTargets } from './atmosphere';
 import { drawWeather } from './weather';
 import { Scenery } from './scenery';
 import { preferences } from '../state/preferences';
 import { audio } from '../audio/mixer';
 import { HEIGHT, trainSpeed } from '../world/generation';
-import { filmGrain } from './surface';
 import { displaySize } from './camera';
-import { environmentTargets } from './atmosphere';
 export interface EngineStats {
   birds: number;
   clock: number;
@@ -53,7 +51,7 @@ export class JourneyEngine {
   private atmosphere = new Atmosphere();
   private canvas = document.createElement('canvas');
   private ctx: CanvasRenderingContext2D;
-  private grain: CanvasPattern;
+
   private observer: ResizeObserver;
   private unsubscribe: () => void;
   private ready = false;
@@ -79,7 +77,7 @@ export class JourneyEngine {
     const ctx = this.canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D is unavailable.');
     this.ctx = ctx;
-    this.grain = filmGrain(ctx);
+
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'An alpine lake seen from a train window');
     host.append(this.canvas);
@@ -247,11 +245,7 @@ export class JourneyEngine {
     const { cloud, night } = this.atmosphere;
     const shade = night + (1 - night) * Math.max(0, cloud - 0.12) * 0.34;
     this.carriage.draw(this.ctx, this.width, shade, p.readingLight, sway, p.windowOpen);
-    this.ctx.save();
-    this.ctx.resetTransform();
-    this.ctx.fillStyle = this.grain;
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    this.ctx.restore();
+
     this.renderedFrames++;
     this.frames++;
     this.interval += raw;

@@ -1,15 +1,26 @@
+// Art-directed ramps for moonlit snow, foliage, vapour and indoor materials.
 export function nightColour(
   r: number,
   g: number,
   b: number,
-  material: 'wood' | 'fabric' | 'brass' | 'landscape' = 'landscape',
+  material: 'wood' | 'fabric' | 'brass' | 'cloud' | 'landscape' = 'landscape',
 ) {
-  const snow = Math.min(r, g, b) > 159;
-  const green = g > r * 1.04 && g > b * 1.03;
-  if (material === 'fabric') return [r * 0.39 + 7, g * 0.45 + 8, b * 0.6 + r * 0.14 + 10];
-  if (material === 'brass') return [r * 0.61 + 6, g * 0.59 + 6, b * 0.55 + 7];
-  if (material === 'wood') return [r * 0.23 + 7, g * 0.33 + 6, r * 0.32 + b * 0.34 + 8];
-  if (snow) return [r * 0.34 + 10, g * 0.46 + 13, b * 0.75 + 20];
-  if (green) return [r * 0.24 + 5, g * 0.33 + 9, b * 0.43 + 16];
-  return [r * 0.32 + 8, g * 0.42 + 13, b * 0.58 + 21];
+  if (material === 'fabric') return [r * 0.54 + 7, g * 0.51 + 5, b * 0.62 + 9];
+  if (material === 'brass') return [r * 0.66 + 4, g * 0.57 + 5, b * 0.56 + 8];
+  if (material === 'wood') return [r * 0.49 + 8, g * 0.49 + 6, b * 0.42 + r * 0.08 + 11];
+  if (material === 'cloud') {
+    const rim = Math.max(0, (r - 207) / 48);
+    return [r * 0.14 + 5 + rim * 36, g * 0.2 + 10 + rim * 35, b * 0.31 + 13 + rim * 33];
+  }
+  const snow = Math.max(0, Math.min(1, (Math.min(r, g, b) - 143) / 88));
+  const air = Math.max(0, (b - g) / 100);
+  return [
+    r * 0.095 + 5 + snow * 35 + air * 9,
+    g * 0.16 + 8 + snow * 40 + air * 15,
+    b * 0.32 + 17 + snow * 31 + air * 9,
+  ];
+}
+export function sunsetColour(r: number, g: number, b: number) {
+  const lit = Math.max(0, Math.min(1, (r - 117) / 115));
+  return [r * 0.75 + 74 * lit + 19, g * 0.53 + 61 * lit + 19, b * 0.46 + 25 + 20 * lit];
 }

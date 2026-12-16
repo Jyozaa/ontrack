@@ -6,13 +6,19 @@ const phase = process.argv[2] ?? 'after',
   out = (process.env.ONTRACK_PROFILE_ROOT ?? '.verification/compartment') + '/' + phase;
 await fs.mkdir(out, { recursive: true });
 const browser = await chromium.launch({
-  args: ['--use-angle=metal', '--enable-gpu', '--enable-precise-memory-info'],
+  args:
+    process.env.ONTRACK_SOFTWARE_RENDERING === '1'
+      ? ['--disable-webgl', '--enable-precise-memory-info']
+      : ['--use-angle=metal', '--enable-gpu', '--enable-precise-memory-info'],
 });
 const browserCDP = await browser.newBrowserCDPSession();
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: 2,
-  recordVideo: { dir: out, size: { width: 1280, height: 800 } },
+  recordVideo:
+    process.env.ONTRACK_VIDEO === '0'
+      ? undefined
+      : { dir: out, size: { width: 1280, height: 800 } },
 });
 const page = await context.newPage(),
   errors = [];
@@ -29,7 +35,10 @@ await page.addInitScript(() =>
     JSON.stringify({ speed: 8, position: 0, seed: 42, view: 'immersive' }),
   ),
 );
-await page.goto(phase === 'before' ? 'http://127.0.0.1:5175' : 'http://127.0.0.1:5173');
+await page.goto(
+  process.env.ONTRACK_RENDER_URL ??
+    (phase === 'before' ? 'http://127.0.0.1:5175' : 'http://127.0.0.1:5173'),
+);
 await page.locator('.app:not(.is-loading)').waitFor();
 await page.keyboard.press('i');
 await page.getByRole('button', { name: 'Listen to the journey', exact: true }).click();
@@ -156,6 +165,7 @@ const report = {
   continuousSeconds: samples.at(-1).seconds,
   viewport: { width: 1440, height: 900, dpr: 2 },
   audio: true,
+  recording: Boolean(page.video()),
   initialHeap,
   travelHeap,
   passes,
@@ -167,7 +177,7 @@ const report = {
 await fs.writeFile(out + '/performance.json', JSON.stringify(report, null, 2));
 const video = page.video();
 await context.close();
-await fs.rename(await video.path(), out + '/journey-raw.webm');
+if (video) await fs.rename(await video.path(), out + '/journey-raw.webm');
 await browser.close();
 console.log(phase, 'complete', idle, errors);
 if (errors.length) process.exitCode = 1;

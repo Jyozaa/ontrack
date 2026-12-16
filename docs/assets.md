@@ -1,17 +1,35 @@
 # Artwork provenance and preparation
 
-The current alpine catalogue is in `public/alpine/`. Landscape and interior artwork was generated originally for Ontrack with the built-in OpenAI image tool. The bird strip is original hand-authored pixel data. Steam screenshots and trailer frames informed art direction. All runtime art comes from this project's own sources.
+The [alpine journey](alpine-journey.md) uses original project artwork prepared into `public/alpine/`. The source images were generated for Ontrack with OpenAI's image tool. The wing poses are hand-authored pixel data. The supplied visual studies are local research only. No external images, paid generation services or network fetches are needed for the build.
 
-## Sunlit walnut compartment and open lake
+## Working sheets
 
-[art/window-view](../art/window-view/) contains the original source images for the red velvet seat, walnut surround, two meadow profiles and snowy saddle. The artwork processor extracts hard alpha, sizes components onto the common logical grid and reduces the number of colours. Separate colour ramps give the wood, fabric and brass their own shadows and highlights. The alpine grass treatment targets yellow-green areas on the range and meadow sheets. A grass sample from the new valley illustration mirrors along both axes to make a join without a conspicuous recurring outcrop. The brass latch is retained from the previous compartment.
+[The complete concept](../art/alpine-journey/concept.png) set the composition, afternoon light direction and material colours. The [prompts](../art/alpine-journey/prompts.json) describe the concept and individual sheets. The committed PNGs are the fixed inputs. Repeating a text prompt is not a reproducible build step.
 
-The reveal carries directional light, wood texture and a transparent opening in one bitmap. The renderer lays out its separate corners and straight sections. The left return and sill catch the sun. The upper and right edges stay in shadow. Mirrored rows extend the original grain above and below the opening at native density. Both seats use one 192 × 182 side profile before padding. The renderer mirrors the right seat so the cushions face each other. The opening and the seat silhouette retain hard pixel edges.
+| Original sheets in [art/alpine-journey](../art/alpine-journey/) | Use |
+| --- | --- |
+| `walnut.png` | One 960 × 600 surround including the panelled wall, curved recess and sill. The intact cell carries the light across the joints. |
+| `sofa.png` | One side profile, prepared twice. The right cushion has a weaker sun patch and a darker back. The renderer mirrors the shaded version. |
+| `summits.png`, `passes.png` | Six rock and snow silhouettes, prepared in three rows per sheet. |
+| `hills.png`, `meadows.png` | Three wooded slopes and three low profiles. Solid pixels below each crest close pinholes at overlaps. |
+| `trees.png` | Four broadleaf crowns, four conifers and four groups of shoreline stones. |
+| `sky.png`, `rain.png` | Six separate cloud formations and a continuous 1224 × 408 heavy cloud deck. |
 
-Run `npm run assets:prepare` to rebuild the processed images and `npm run assets:validate` to check dimensions, coverage and alpha. Preparation starts from the historical sheets, then applies the current changes last. Complete isolated rebuilds start by copying the retained catalogue into a temporary folder. Each preparation script accepts source, output and metadata arguments. The current script's colour ramps, extraction coordinates and exact output sizes are in [prepare-window-view.mjs](../scripts/prepare-window-view.mjs).
+[The preparation script](../scripts/prepare-window-view.mjs) selects source cells, trims tree margins, resamples each illustration onto its working grid and thresholds its silhouette. It adjusts walnut highlights, velvet shadows and foliage separately. Local indexed palettes use up to 80 colours for the wall, 56 per seat and 96 for other new cutouts, without diffusion dithering. The full overcast sky retains its continuous colour range.
 
-## Retained artwork
+## Retained sources
 
-[art/compartment](../art/compartment/) retains the earlier walnut successor artwork, outcrop sheets and original prompts. Its editable [bird-frames.json](../art/compartment/bird-frames.json) provides five 16 × 12 wing poses. The old seat and separate reveal strips are source history. Several close-bank sprites and their validation data remain in the catalogue. The renderer no longer draws that bank.
+[art/compartment](../art/compartment/) supplies the brass latch, rock outcrops and [five 16 × 12 bird poses](../art/compartment/bird-frames.json). [art/alpine-refinement](../art/alpine-refinement/) supplies retained plant sprites. Close-bank assets remain for existing terrain validation. Only the far shore is in the current composition. [art/window-view](../art/window-view/) contains the previous seating, frame and range illustrations for historical comparison. See also [audio provenance](audio.md).
 
-[art/alpine-refinement](../art/alpine-refinement/) retains the earlier green mountain ranges, firs, plants, debris, illustrated banks and walnut artwork. Initial landscape prompts remain in [art-prompts.json](art-prompts.json). Existing audio provenance is in [audio.md](audio.md).
+## Rebuild and verification
+
+Run from the repository root with the locked dependencies installed.
+
+```sh
+npm run assets:prepare
+npm run assets:validate
+npm run assets:verify
+npm run validate:world
+```
+
+Preparation reads fixed source sheets, writes PNGs, then measures dimensions, root anchors and terrain contacts for `src/world/asset-metadata.json`. Generated sprites never feed a subsequent colour pass. Validation compares the exact catalogue to disk, checks coverage and alpha, and examines terrain edges. Verification starts in an empty temporary directory, runs the complete processor twice in place, and compares SHA-256 hashes of all PNGs and metadata to the shipped files. The test covers identical dependencies and platform. Different image encoder versions may produce different bytes.

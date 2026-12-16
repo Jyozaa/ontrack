@@ -14,7 +14,7 @@ export function shoreline(x: number, near: boolean, seed: number) {
   if (near)
     return 595 - 146 * smooth(0.24, 0.81, c.forest) - 38 * field(x, 410, 321, seed) + 24 * c.open;
   return (
-    338 + 47 * field(x, 930, 322, seed) + 13 * field(x, 255, 323, seed) - 17 * c.cliff + 14 * c.open
+    331 + 28 * field(x, 930, 322, seed) + 9 * field(x, 255, 323, seed) - 17 * c.cliff + 7 * c.open
   );
 }
 export function rasterShoreline(x: number, near: boolean, seed: number) {
@@ -43,15 +43,15 @@ export function bankPlants(index: number, near: boolean, seed: number): Plant[] 
     const x = (i + 0.2 + r(1) * 0.6) * spacing;
     const region = composition(x, seed),
       edge = shoreline(x, near, seed);
-    const upper = soilHeight(x, false, seed);
-    const y = near ? edge + 18 + r(3) * 55 : upper + (edge - upper) * (0.48 + r(3) * 0.42);
+
+    const y = near ? edge + 18 + r(3) * 55 : edge - r(3) * 4;
     const slope = Math.abs(shoreline(x + 12, near, seed) - shoreline(x - 12, near, seed)) / 24;
     if (
       r(2) <
         (near
           ? smooth(0.35, 0.85, region.forest) * 0.33
-          : (0.1 + smooth(0.25, 0.79, region.forest) * 0.77) *
-            (0.37 + field(x, 207, 332, seed) * 0.84)) &&
+          : (0.016 + smooth(0.32, 0.82, region.forest) * 0.58) *
+            (0.04 + smooth(0.27, 0.84, field(x, 153, 332, seed)) * 0.86)) &&
       slope < 0.7
     ) {
       plants.push({
@@ -59,17 +59,21 @@ export function bankPlants(index: number, near: boolean, seed: number): Plant[] 
         x,
         y,
         height: (near ? 130 : 23) + r(4) * (near ? 190 : 40),
-        kind: r(5) > 0.55 ? 'fir' : 'pine',
+        kind: r(5) > 0.65 ? 'fir' : 'pine',
         variant: Math.floor(r(6) * 6),
         phase: r(7) * 6.28,
       });
     }
-    if (i % 3 === 0 && region.cliff > (near ? 0.36 : 0.54))
+    if (
+      near
+        ? i % 3 === 0 && region.cliff > 0.36
+        : r(25) < 0.035 + smooth(0.54, 0.94, region.cliff) * 0.34
+    )
       plants.push({
         id: i * 10 + 1,
         x: x + 14,
-        y: near ? edge + 48 : edge + 3,
-        height: near ? 30 + r(8) * 37 : 8 + r(8) * 17,
+        y: near ? edge + 48 : shoreline(x + 14, false, seed) + 1,
+        height: near ? 30 + r(8) * 37 : 9 + r(8) * 14,
         kind: 'rock',
         variant: Math.floor(r(9) * 4),
         phase: 0,
@@ -117,11 +121,11 @@ export function bankPlants(index: number, near: boolean, seed: number): Plant[] 
         variant: 0,
         phase: 0,
       });
-    if (r(18) < 0.28)
+    if (r(18) < (near ? 0.28 : 0.12))
       plants.push({
         id: i * 10 + 5,
         x: x - 12,
-        y: near ? edge + 35 : edge - 2,
+        y: near ? edge + 35 : shoreline(x - 12, false, seed) - 2,
         height: near ? 19 + r(19) * 18 : 10 + r(19) * 12,
         kind: 'shrub',
         variant: r(20) > 0.5 ? 0 : 1,
@@ -175,7 +179,7 @@ export function plantAsset(p: Plant): SpriteName {
       name = flowers[p.variant];
       break;
     case 'shrub':
-      name = p.variant ? 'willow' : 'rowan';
+      name = p.variant ? 'fir-2' : 'fir-4';
       break;
     case 'fern':
       name = 'fern';

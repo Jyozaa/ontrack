@@ -1,198 +1,144 @@
 import sharp from 'sharp';
 import fs from 'node:fs/promises';
+import { preparePlants } from './prepare-refinement-assets.mjs';
+import { prepareFittings, writeMetadata } from './prepare-compartment-assets.mjs';
 
-const source = process.argv[2] ?? 'art/window-view';
+const source = process.argv[2] ?? 'art/alpine-journey';
 const output = process.argv[3] ?? 'public/alpine';
-const metadataPath = process.argv[4] ?? 'src/world/asset-metadata.json';
-const metadata = JSON.parse(await fs.readFile(metadataPath, 'utf8'));
-const wood = [
-  [0, '100c1a'],
-  [11, '221327'],
-  [17, '3a1d29'],
-  [30, '46262e'],
-  [41, '5a2c33'],
-  [69, '904133'],
-  [112, 'ce693d'],
-  [167, 'ffbe74'],
-  [205, 'ffe4af'],
-  [255, 'fff7d9'],
-];
-const brass = [
-  [0, '1d1019'],
-  [58, '4c211c'],
-  [103, 'ae622b'],
-  [154, 'ecab53'],
-  [205, 'ffe398'],
-  [255, 'fff7d3'],
-];
-const fabric = [
-  [0, '160b1c'],
-  [38, '3d0d22'],
-  [73, '811a2d'],
-  [112, 'bf3934'],
-  [154, 'e4613e'],
-  [203, 'f89152'],
-  [255, 'ffd58a'],
-];
-const rgb = (hex) => hex.match(/../g).map((channel) => Number.parseInt(channel, 16));
-function pigment(t, ramp) {
-  const upper = ramp.findIndex(([stop]) => stop >= t);
-  if (upper <= 0) return rgb(ramp[upper === 0 ? 0 : ramp.length - 1][1]);
-  const [lo, lower] = ramp[upper - 1],
-    [hi, higher] = ramp[upper];
-  const mix = (t - lo) / (hi - lo),
-    b = rgb(higher);
-  return rgb(lower).map((a, i) => Math.round(a + (b[i] - a) * mix));
-}
-async function processPixels(input, filename, options = {}) {
-  const { data, info } = await input.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const metadataFile = process.argv[4] ?? 'src/world/asset-metadata.json';
+await fs.mkdir(output, { recursive: true });
+const sheet = (name) => sharp(source + '/' + name + '.png');
+const clamp = (n) => Math.round(Math.min(255, Math.max(0, n)));
+
+async function exportArt(name, input, width, height, threshold = 182) {
+  const { data, info } = await input
+    .resize({ width, height, fit: height ? 'fill' : 'inside', kernel: sharp.kernel.mitchell })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const furniture = name.startsWith('seat-'),
+    wall = name === 'wood-reveal';
   for (let i = 0; i < data.length; i += 4) {
-    if (options.threshold) data[i + 3] = data[i + 3] >= options.threshold ? 255 : 0;
-    if (!data[i + 3]) {
-      data.fill(0, i, i + 3);
+    const x = ((i / 4) % info.width) / info.width,
+      y = Math.floor(i / 4 / info.width) / info.height;
+    if (data[i + 3] < threshold) {
+      data.fill(0, i, i + 4);
       continue;
     }
-    const y = Math.floor(i / 4 / info.width) / info.height;
-    const ramp = options.ramp === fabric && y > 0.865 ? wood : options.ramp;
-    if (!ramp) {
-      // Give the sunny grass a yellow-green bias, preserving stone and snow colours.
-      if (options.grass) {
-        const g = data[i + 1],
-          b = data[i + 2];
-        const slope = Math.min(1, Math.max(0, (g - b - 8) / 46)) * Math.min(1, g / 145);
-        data[i] = Math.round(data[i] * (1 - 0.04 * slope));
-        data[i + 1] = Math.min(255, Math.round(g + (255 - g) * 0.22 * slope));
-        data[i + 2] = Math.round(b * (1 - 0.36 * slope));
+    data[i + 3] = 255;
+    const r = data[i],
+      g = data[i + 1],
+      b = data[i + 2];
+    if (wall) {
+      // Diffuse walnut highlights, deeper below the projecting sill.
+      const contact =
+        1 -
+        0.09 * Math.min(1, Math.max(0, (y - 0.709) * 30)) -
+        0.22 * Math.exp(-Math.abs(y - 0.733) * 96);
+      const light = (0.97 - 0.15 * Math.max(0, (r - 154) / 101)) * contact;
+      data[i] = clamp(9 + light * r * 0.89);
+      data[i + 1] = clamp(9 + light * g * 0.98);
+      data[i + 2] = clamp(10 + light * (b * 0.92 + g * 0.1));
+    } else if (furniture) {
+      // Occlusion on the side away from the afternoon sun. Keep the
+      // seams, but remove the sun patch on the cushion in the shade.
+      const back = Math.max(0, 1 - y * 2);
+      const beam = Math.max(0, 1 - Math.abs(y + 0.14 * x - 0.59) * 11);
+      const light = name === 'seat-shade' ? 0.88 - 0.12 * x - 0.21 * beam - 0.08 * back : 1;
+      const velvet = g < r * 0.48;
+      data[i] = clamp(9 + r * light * (velvet ? 0.87 : 0.86));
+      data[i + 1] = clamp(10 + g * light * 0.86 + r * 0.074);
+      data[i + 2] = clamp(9 + b * light * 0.91 + r * 0.025);
+    } else if (g > b && g > r) {
+      data[i] = clamp(r * 0.92 + 8);
+      data[i + 1] = clamp(g * 0.94 + 5);
+      data[i + 2] = clamp(b * 0.94 + 0.08 * g + 2);
+    }
+  }
+  // Flat registration at the base prevents gaps under overlapping slopes.
+  if (/^(ridge|massif|glacier|green-|crags|slope-|meadow-)/.test(name)) {
+    for (let x = 0; x < info.width; x++) {
+      let first = 0;
+      const offset = (y) => (y * info.width + x) * 4;
+      while (first < info.height && !data[offset(first) + 3]) first++;
+      for (let y = first + 1; y < info.height; y++) {
+        const j = offset(y);
+        if (!data[j + 3]) data.copy(data, j, j - 4, j);
       }
-      continue;
     }
-    // The velvet is lit in red. Keep detail in its folds when mapping to russet.
-    let value =
-      options.ramp === fabric
-        ? data[i] * 0.76 + data[i + 1] * 0.18 + data[i + 2] * 0.06
-        : data[i] * 0.3 + data[i + 1] * 0.57 + data[i + 2] * 0.13;
-    // Let the grain recede in the shadow below the sill.
-    if (options.ramp === wood && y > 0.68) {
-      const depth = Math.min(1, (y - 0.68) * 9);
-      value += (20 - value) * depth * 0.72;
-    }
-    const color = pigment(Math.min(255, Math.round(value * (options.exposure ?? 1))), ramp);
-    color.forEach((v, channel) => (data[i + channel] = v));
   }
   const image = sharp(data, { raw: info });
-  if (options.pad) image.extend({ top: 3, right: 3, bottom: 3, left: 3, background: '#00000000' });
-  const file = output + '/' + filename + '.png';
+  if (wall || furniture)
+    image.extend({ top: 3, bottom: 3, left: 3, right: 3, background: '#00000000' });
+  // Quantise locally, with no diffusion across adjoining colour planes.
   await image
-    .png({ palette: !options.turf, colours: options.colours ?? 64, dither: 0 })
-    .toFile(file);
-  const { width, height } = await sharp(file).metadata();
-  metadata[filename] ??= { contacts: [], anchorX: 0.5, footWidth: 1 };
-  Object.assign(metadata[filename], { width, height });
+    .png({ palette: name !== 'overcast', colours: wall ? 80 : furniture ? 56 : 96, dither: 0 })
+    .toFile(output + '/' + name + '.png');
 }
 
-const atlas = (name, left, top, width, height, pixels) =>
-  sharp(source + '/' + name + '-source.png')
-    .extract({ left, top, width, height })
-    .resize({ width: pixels, kernel: 'nearest' });
-await processPixels(
-  sharp(source + '/seat-source.png')
-    .extract({ left: 16, top: 54, width: 1504, height: 928 })
-    .resize(192, 182, { fit: 'fill' }),
-  'seat-russet',
-  {
-    threshold: 224,
-    ramp: fabric,
-    exposure: 1.02,
-    pad: true,
-  },
-);
-// Keep the original grain at native density above the header and below the sill.
-// Mirror the outermost wood rows to extend the wall without stretching their pixels.
-const frame = await atlas('reveal', 0, 0, 2172, 724, 810).png().toBuffer();
-const margin = async (top, height) =>
-  sharp(frame)
-    .extract({ left: 0, top, width: 810, height: 12 })
-    .extend({
-      top: top ? 0 : height,
-      bottom: top ? height : 0,
-      left: 0,
-      right: 0,
-      extendWith: 'mirror',
-    })
-    .png()
-    .toBuffer();
-const wall = sharp({
-  create: { width: 810, height: 430, channels: 4, background: '#00000000' },
-}).composite([
-  { input: await margin(0, 32), left: 0, top: 0 },
-  { input: frame, left: 0, top: 32 },
-  { input: await margin(258, 128), left: 0, top: 290 },
-]);
-await processPixels(wall, 'wood-reveal', {
-  threshold: 143,
-  ramp: wood,
-  exposure: 1,
-  colours: 128,
-  pad: true,
-});
-await processPixels(atlas('meadow', 18, 278, 2142, 212, 720), 'meadow-bank', {
-  threshold: 224,
-  pad: true,
-  colours: 96,
-  grass: true,
-});
-
-await processPixels(atlas('valley', 8, 263, 2164, 246, 760), 'meadow-valley', {
-  threshold: 224,
-  pad: true,
-  colours: 96,
-  grass: true,
-});
-await processPixels(atlas('saddle', 10, 285, 1859, 311, 1120), 'saddle', {
-  threshold: 224,
-  pad: true,
-  colours: 128,
-});
-
-// Mirror a quiet grass swatch on both axes so joins agree without stamping visible rock shapes.
-const grass = await atlas('valley', 665, 451, 595, 40, 193).ensureAlpha().png().toBuffer();
-const { width: gw, height: gh } = await sharp(grass).metadata();
-const lawn = sharp({
-  create: { width: gw * 2, height: gh * 2, channels: 4, background: '#80845aff' },
-});
-await processPixels(
-  lawn.composite([
-    { input: grass, top: 0, left: 0 },
-    { input: await sharp(grass).flop().png().toBuffer(), top: 0, left: gw },
-    { input: await sharp(grass).flip().png().toBuffer(), top: gh, left: 0 },
-    { input: await sharp(grass).flip().flop().png().toBuffer(), top: gh, left: gw },
-  ]),
-  'grass-2',
-  { turf: true, grass: true },
-);
-
-const latch = await fs.readFile(output + '/brass-latch.png');
-await processPixels(sharp(latch), 'brass-latch', { ramp: brass });
-for (const name of ['green-1', 'green-2']) {
-  const original = await fs.readFile(output + '/' + name + '.png');
-  await processPixels(sharp(original), name, { grass: true, colours: 64 });
-}
-for (const name of [
-  'wood-wall',
-  'wood-panel',
-  'seat-taupe',
-  'wood-rail',
-  'wood-jamb',
-  'wood-sill',
+await preparePlants(output);
+await prepareFittings(output);
+await exportArt('wood-reveal', sheet('walnut'), 960, 600, 134);
+for (const name of ['seat-russet', 'seat-shade'])
+  await exportArt(
+    name,
+    sheet('sofa').extract({ left: 164, top: 111, width: 930, height: 1070 }),
+    266,
+    282,
+    157,
+  );
+for (const [file, names, cuts, width] of [
+  ['summits', ['ridge', 'massif', 'glacier'], [28, 230, 492, 685], 1140],
+  ['passes', ['green-1', 'crags', 'green-2'], [0, 300, 565, 854], 1072],
+  ['hills', ['slope-1', 'slope-2', 'slope-3'], [20, 243, 493, 699], 1024],
+  ['meadows', ['meadow-bank', 'meadow-wood', 'meadow-valley'], [20, 234, 488, 692], 880],
 ]) {
-  await fs.rm(output + '/' + name + '.png', { force: true });
-  delete metadata[name];
+  const meta = await sheet(file).metadata();
+  for (let row = 0; row < 3; row++) {
+    const top = cuts[row];
+    const image = sheet(file).extract({
+      left: 0,
+      top,
+      width: meta.width,
+      height: cuts[row + 1] - top,
+    });
+    await exportArt(names[row], image, width, undefined, 174);
+  }
 }
-await fs.writeFile(
-  metadataPath,
-  JSON.stringify(
-    Object.fromEntries(Object.entries(metadata).sort(([a], [b]) => a.localeCompare(b))),
-    null,
-    2,
-  ) + '\n',
+
+async function cells(file, columns, rows, names, width) {
+  for (let j = 0; j < names.length; j++) {
+    const i = j % (columns.length - 1),
+      row = Math.floor(j / (columns.length - 1));
+    const image = sheet(file).extract({
+      left: columns[i],
+      top: rows[row],
+      width: columns[i + 1] - columns[i],
+      height: rows[row + 1] - rows[row],
+    });
+    if (file === 'trees') {
+      const cut = await image.png().toBuffer();
+      const trimmed = await sharp(cut)
+        .trim({ background: '#00000000', threshold: 125 })
+        .png()
+        .toBuffer();
+      await exportArt(names[j], sharp(trimmed), width, undefined, 155);
+    } else await exportArt(names[j], image, width, undefined, 155);
+  }
+}
+await cells(
+  'sky',
+  [0, 628, 1254],
+  [0, 523, 914, 1188],
+  Array.from({ length: 6 }, (_, i) => 'cloud-' + (i + 1)),
+  370,
 );
+await cells(
+  'trees',
+  [10, 392, 715, 1104, 1448],
+  [26, 389, 722, 990],
+  ['spruce', 'fir', 'bank'].flatMap((name) => [1, 2, 3, 4].map((i) => name + '-' + i)),
+  110,
+);
+await exportArt('overcast', sheet('rain'), 1224, 408);
+await writeMetadata(output, metadataFile);

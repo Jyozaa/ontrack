@@ -9,3 +9,4 @@ test-results/
 .verification/
 coverage/
 *.tsbuildinfo
+/ontrack-reference-pack/

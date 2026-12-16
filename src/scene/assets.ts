@@ -1,5 +1,5 @@
 import { spriteNames, type SpriteName } from '../world/catalog';
-import { nightColour } from './palette';
+import { nightColour, sunsetColour } from './palette';
 
 export class AssetLibrary {
   private projections = new Map<string, HTMLCanvasElement>();
@@ -11,7 +11,13 @@ export class AssetLibrary {
   get projectedCount() {
     return this.projections.size;
   }
-  projected(name: SpriteName, width: number, height: number, scale: number, night = false) {
+  projected(
+    name: SpriteName,
+    width: number,
+    height: number,
+    scale: number,
+    night: boolean | 'sunset' = false,
+  ) {
     const w = Math.max(1, Math.round(width)),
       h = Math.max(1, Math.round(height)),
       pw = Math.max(1, Math.round(w * scale)),
@@ -52,7 +58,7 @@ export class AssetLibrary {
     name: SpriteName,
     width: number,
     height: number,
-    night = false,
+    night: boolean | 'sunset' = false,
     source?: { left: number; top: number; width: number; height: number },
   ) {
     const w = Math.max(1, Math.round(width)),
@@ -96,7 +102,7 @@ export class AssetLibrary {
   get rasterCount() {
     return this.rasters.size;
   }
-  private palettes = new Map<SpriteName, HTMLCanvasElement>();
+  private palettes = new Map<string, HTMLCanvasElement>();
   private images = new Map<SpriteName, ImageBitmap>();
   private abort = new AbortController();
   get paletteCount() {
@@ -113,10 +119,11 @@ export class AssetLibrary {
   get(name: SpriteName) {
     return this.images.get(name)!;
   }
-  painted(name: SpriteName, night = false): ImageBitmap | HTMLCanvasElement {
+  painted(name: SpriteName, night: boolean | 'sunset' = false): ImageBitmap | HTMLCanvasElement {
     const original = this.get(name);
     if (!night) return original;
-    let canvas = this.palettes.get(name);
+    const key = name + '/' + night;
+    let canvas = this.palettes.get(key);
     if (!canvas) {
       canvas = document.createElement('canvas');
       canvas.width = original.width;
@@ -125,24 +132,29 @@ export class AssetLibrary {
       ctx.drawImage(original, 0, 0);
       const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
       for (let i = 0; i < image.data.length; i += 4) {
-        const c = nightColour(
-          image.data[i],
-          image.data[i + 1],
-          image.data[i + 2],
-          name.startsWith('wood-')
-            ? 'wood'
-            : name === 'seat-russet'
-              ? 'fabric'
-              : name === 'brass-latch'
-                ? 'brass'
-                : 'landscape',
-        );
+        const c =
+          night === 'sunset'
+            ? sunsetColour(image.data[i], image.data[i + 1], image.data[i + 2])
+            : nightColour(
+                image.data[i],
+                image.data[i + 1],
+                image.data[i + 2],
+                name.startsWith('wood-')
+                  ? 'wood'
+                  : name.startsWith('seat-')
+                    ? 'fabric'
+                    : name === 'brass-latch'
+                      ? 'brass'
+                      : name.startsWith('cloud-') || name === 'overcast'
+                        ? 'cloud'
+                        : 'landscape',
+              );
         image.data[i] = c[0];
         image.data[i + 1] = c[1];
         image.data[i + 2] = c[2];
       }
       ctx.putImageData(image, 0, 0);
-      this.palettes.set(name, canvas);
+      this.palettes.set(key, canvas);
     }
     return canvas;
   }

@@ -4,14 +4,25 @@ import sharp from 'sharp';
 import { spriteNames } from '../src/world/catalog.ts';
 const files = await readdir('public/alpine');
 assert.deepEqual(files.sort(), spriteNames.map((name) => name + '.png').sort());
+const metadata = JSON.parse(await readFile('src/world/asset-metadata.json', 'utf8'));
+assert.deepEqual(Object.keys(metadata).sort(), [...spriteNames].sort());
 let bytes = 0;
+let seatMask;
 for (const file of files) {
   const png = await readFile('public/alpine/' + file);
   bytes += png.length;
   const meta = await sharp(png).metadata();
+  const name = file.slice(0, -4);
+  assert.equal(meta.width, metadata[name].width, file);
+  assert.equal(meta.height, metadata[name].height, file);
+  if (name.startsWith('seat-')) {
+    const alpha = await sharp(png).extractChannel('alpha').raw().toBuffer();
+    if (seatMask) assert.deepEqual(alpha, seatMask, 'Both seat silhouettes must match');
+    seatMask = alpha;
+  }
   const { channels } = await sharp(png).stats();
   assert(meta.hasAlpha && meta.width > 20 && meta.height >= 8, file);
-  assert.equal(channels[3].min, file.startsWith('grass-') ? 255 : 0, file);
+  assert.equal(channels[3].min, file === 'overcast.png' ? 255 : 0, file);
   assert.equal(channels[3].max, 255, file);
   if (file.startsWith('terrain-')) {
     const { data, info } = await sharp(png)
