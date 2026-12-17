@@ -23,7 +23,7 @@ V indicates verified. I indicates implemented and awaiting verification. B indic
 | 25    | V      | Lint, types, unit, build, production smoke test, browser suites, world and asset checks, paired profiles and 30-minute final journey.                     |
 | 26    | V      | Record progress and distinguish limits from verified results.                                                                                             |
 | 27    | V      | Review combined experience, functionality and outstanding issues.                                                                                         |
-| 28    | I      | Report, comparisons, recording, final diff and reference exclusion, commit, push and remote verification.                                                 |
+| 28    | V      | Report, comparisons, recording, final diff and reference exclusion, commit, push and remote verification.                                                 |
 
 ## Checkpoints
 
@@ -37,3 +37,4 @@ V indicates verified. I indicates implemented and awaiting verification. B indic
 - Corrected the software harness to use the same nearest-neighbour setting as the running app. All 24 tests passed with the software renderer. All 24 also passed on hardware with the expanded colour comparison.
 - Inspected live native Safari production rendering and opened the focus timer. Verified advancing WebGL frames during changes to rain and night on a separate port. Completed Chromium, Firefox and WebKit checks and paired profiles. The expanded audio suite brings the unit total to 59.
 - The isolated release ran for 1,800.009 seconds, covered 35.89 km and made no draws in the final idle check. All runtime files matched the checkout. See the [report](vintage-journey.md) for performance, visual evidence and limitations.
+- Published [53de216](https://github.com/Jyozaa/ontrack/commit/53de216612d84b4a984646159d3c4ccdb815c1e9) to `pixel-art` and compared the branch tip on GitHub with the full local commit ID. The IDs matched. Private references and temporary checks were excluded.
