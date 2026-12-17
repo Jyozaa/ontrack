@@ -59,6 +59,21 @@ const initial = {
   stats: await page.evaluate(() => window.__ontrack.stats()),
 };
 await page.evaluate(() => window.__ontrack.set({ speed: 20 }));
+await page.evaluate(() => {
+  const state = { bins: new Uint32Array(2001), count: 0, last: 0, max: 0, raf: 0 };
+  const tick = (now) => {
+    if (state.last) {
+      const dt = now - state.last;
+      state.bins[Math.min(2000, Math.round(dt * 10))]++;
+      state.count++;
+      state.max = Math.max(state.max, dt);
+    }
+    state.last = now;
+    state.raf = requestAnimationFrame(tick);
+  };
+  window.__pacingProbe = state;
+  state.raf = requestAnimationFrame(tick);
+});
 const started = Date.now(),
   samples = [];
 let previous = initial;
@@ -112,6 +127,27 @@ while (Date.now() - started < duration * 1000) {
       rss,
     });
 }
+const frameIntervals = await page.evaluate(() => {
+  const state = window.__pacingProbe;
+  cancelAnimationFrame(state.raf);
+  const quantile = (p) => {
+    let total = 0;
+    for (let i = 0; i < state.bins.length; i++) {
+      total += state.bins[i];
+      if (total >= state.count * p) return i / 10;
+    }
+    return 200;
+  };
+  const result = {
+    count: state.count,
+    median: quantile(0.5),
+    p95: quantile(0.95),
+    p99: quantile(0.99),
+    max: state.max,
+  };
+  delete window.__pacingProbe;
+  return result;
+});
 await page.screenshot({ path: out + '/end.png' });
 const final = {
   heap: await heap(),
@@ -138,6 +174,7 @@ const idle = {
 };
 const report = {
   state: 'complete',
+  frameIntervals,
   requestedSeconds: duration,
   startedAt: new Date(started).toISOString(),
   durationSeconds: (Date.now() - started) / 1000,

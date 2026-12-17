@@ -16,6 +16,8 @@ export interface AudioEnvironment {
   night: number;
   windowOpen: boolean;
   tunnel?: number;
+  lake?: number;
+  birds?: number;
 }
 export interface AudioSnapshot {
   enabled: boolean;
@@ -28,6 +30,7 @@ interface Channel {
   gain: GainNode;
   filter: BiquadFilterNode;
   sources: AudioBufferSourceNode[];
+  shore?: GainNode;
 }
 const defaults: Record<AudioLayer, number> = {
   train: 0.7,
@@ -47,10 +50,12 @@ export function environmentalGain(layer: AudioLayer, env: AudioEnvironment) {
       (1 - clamp(env.tunnel ?? 0) * 0.97) *
       (1 - clamp(env.night) * 0.92) *
       (1 - clamp(env.rain) * 0.65) *
+      (0.88 + 0.12 * clamp((env.birds ?? 0) / 3)) *
       (env.windowOpen ? 1 : 0.65)
     );
   if (layer === 'rain') return clamp(env.rain) * (1 - clamp(env.tunnel ?? 0));
-  if (layer === 'wind') return 0.2 + clamp(env.speed) * (env.windowOpen ? 0.8 : 0.3);
+  if (layer === 'wind')
+    return 0.17 + 0.11 * clamp(env.rain) + clamp(env.speed) * (env.windowOpen ? 0.72 : 0.3);
   return 1;
 }
 
@@ -233,7 +238,19 @@ export class AmbientMixer {
         wheels.start();
         sources.push(wheels);
       }
-      this.channels.set(layer, { gain, filter, sources });
+      let shore;
+      if (layer === 'nature') {
+        shore = context.createGain();
+        shore.gain.value = 0;
+        const waves = context.createBufferSource();
+        waves.buffer = this.texture('water', context);
+        waves.loop = true;
+        waves.connect(shore);
+        shore.connect(filter);
+        waves.start();
+        sources.push(waves);
+      }
+      this.channels.set(layer, { gain, filter, sources, shore });
       this.updateGains();
     } catch (error) {
       if (generation === this.generation)
@@ -253,6 +270,8 @@ export class AmbientMixer {
         this.snapshot.volumes[layer] * environmentalGain(layer, this.environment),
         1.5,
       );
+      if (channel.shore)
+        this.fade(channel.shore.gain, 0.59 * clamp(this.environment.lake ?? 0), 2.4);
       if (layer === 'nature')
         this.fade(
           channel.filter.frequency,
@@ -329,6 +348,7 @@ export class AmbientMixer {
         source.stop();
         source.disconnect();
       });
+      channel.shore?.disconnect();
       channel.filter.disconnect();
       channel.gain.disconnect();
     });

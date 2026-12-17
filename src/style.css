@@ -884,9 +884,33 @@ input[type='range']::-moz-range-thumb {
   text-shadow: inherit;
 }
 .audio-invitation {
-  bottom: 12.8%;
+  bottom: 26%;
 }
 .topbar {
   left: 8.5%;
   right: 8.5%;
+}
+.topbar .timer-summary {
+  color: #40241c;
+  text-shadow: 0 1px 1px #fff4c0;
+  top: calc(2.7vh - 16px);
+}
+@media (max-aspect-ratio: 1/1) {
+  .topbar .timer-summary {
+    top: calc(4.7vh - 16px);
+  }
+  .audio-invitation {
+    bottom: 31%;
+  }
+}
+@media (max-height: 540px) {
+  .topbar .timer-summary {
+    color: #fff5d9;
+    text-shadow: 0 1px 3px #301707;
+    background: #351e21c9;
+    top: 0;
+  }
+  .control-dock {
+    bottom: 1%;
+  }
 }

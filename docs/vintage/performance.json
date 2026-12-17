@@ -1,0 +1,144 @@
+{
+  "device": "MacBook Pro, M2 Pro, 16 GB",
+  "comparison": "8d3cdb3 versus vintage branch, 1440x900, DPR 2, seed 42, audio on",
+  "order": ["minimum", "median", "p95", "maximum"],
+  "memory": "Bytes fields converted to MiB, RSS sampled from renderer, CPU sums process CPU times, no separate GPU VRAM sample",
+  "bench-before": {
+    "seconds": 90.003,
+    "samples": 90,
+    "intervalMs": {
+      "count": 5400,
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8
+    },
+    "browserCpuPercent": [15.92, 17.6, 21.02, 43.8],
+    "errors": [],
+    "fps": [41, 60, 60, 60],
+    "width": [2880, 2880, 2880, 2880],
+    "chunks": [12, 14, 16, 16],
+    "mainThreadPercent": [2.57, 3.05, 4.13, 8.19],
+    "rssBytes": [261.52, 284.75, 431.58, 434.69],
+    "canvasBytes": [58.24, 64.92, 72.26, 72.26],
+    "projectedBytes": [25.49, 28.47, 31.05, 31.71],
+    "rasterBytes": [12.65, 13.53, 14.51, 14.85],
+    "heapMiB": [7.22, 7.65, 7.97, 8.06],
+    "idle": {
+      "seconds": 10.0023,
+      "frames": 0,
+      "mainThreadPercent": 0.2452
+    }
+  },
+  "bench-after": {
+    "seconds": 90.003,
+    "samples": 90,
+    "intervalMs": {
+      "count": 5398,
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 33.4
+    },
+    "browserCpuPercent": [20.14, 21.73, 26.14, 51.96],
+    "errors": [],
+    "fps": [37, 60, 60, 60],
+    "width": [2880, 2880, 2880, 2880],
+    "chunks": [16, 17, 19, 19],
+    "mainThreadPercent": [3.95, 4.57, 6.42, 13.16],
+    "rssBytes": [314.33, 351.47, 460.56, 470.16],
+    "canvasBytes": [69.91, 73.6, 80.28, 80.28],
+    "projectedBytes": [26.59, 29.78, 30.63, 31.86],
+    "rasterBytes": [15.46, 16.3, 17.95, 18.3],
+    "heapMiB": [7.96, 7.95, 8.35, 8.44],
+    "idle": {
+      "seconds": 10.0025,
+      "frames": 0,
+      "mainThreadPercent": 0.2602
+    }
+  },
+  "canvas-bench-before": {
+    "seconds": 45.005,
+    "samples": 45,
+    "intervalMs": {
+      "count": 2700,
+      "median": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 16.8
+    },
+    "browserCpuPercent": [40.45, 44.35, 46.66, 67.81],
+    "errors": [],
+    "fps": [44, 60, 60, 60],
+    "width": [1440, 1440, 1440, 1440],
+    "chunks": [13, 15, 16, 16],
+    "mainThreadPercent": [35.03, 38.64, 39.72, 39.94],
+    "rssBytes": [364.03, 407.22, 409.47, 409.48],
+    "canvasBytes": [15.59, 17.03, 18.06, 18.06],
+    "projectedBytes": [20.46, 20.47, 22.46, 22.46],
+    "rasterBytes": [12.65, 12.65, 13.53, 13.53],
+    "heapMiB": [7.17, 7.48, 7.89, 7.99],
+    "idle": {
+      "seconds": 10.0025,
+      "frames": 0,
+      "mainThreadPercent": 0.2141
+    }
+  },
+  "canvas-bench-after": {
+    "seconds": 45.003,
+    "samples": 45,
+    "intervalMs": {
+      "count": 2697,
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 50
+    },
+    "browserCpuPercent": [45.72, 47.11, 50.17, 79.44],
+    "errors": [],
+    "fps": [40, 60, 60, 60],
+    "width": [1440, 1440, 1440, 1440],
+    "chunks": [16, 17, 18, 19],
+    "mainThreadPercent": [38.51, 41.04, 42.59, 46.49],
+    "rssBytes": [391.19, 446.78, 452.38, 453.22],
+    "canvasBytes": [17.87, 18.51, 19.58, 20.07],
+    "projectedBytes": [27.53, 27.53, 29.39, 29.39],
+    "rasterBytes": [15.46, 15.46, 16.3, 16.3],
+    "heapMiB": [7.36, 7.8, 8.28, 8.38],
+    "idle": {
+      "seconds": 10.0027,
+      "frames": 0,
+      "mainThreadPercent": 0.2253
+    }
+  },
+  "endurance": {
+    "seconds": 1800.009,
+    "samples": 180,
+    "intervalMs": {
+      "count": 108003,
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8
+    },
+    "browserCpuPercent": [17.06, 21.71, 23.65, 27.2],
+    "errors": [],
+    "fps": [60, 60, 60, 60],
+    "width": [1920, 1920, 1920, 1920],
+    "chunks": [13, 17, 19, 20],
+    "mainThreadPercent": [3.57, 4.8, 5.59, 6.46],
+    "rssBytes": [115.13, 276.34, 304, 475.77],
+    "canvasBytes": [27.31, 32.71, 36.17, 37.52],
+    "projectedBytes": [27.77, 30.68, 31.85, 31.99],
+    "rasterBytes": [23, 23.78, 23.99, 24],
+    "endMetres": 35887.28,
+    "heapMiB": [8.03, 8.47, 8.51],
+    "garbageCollectedMiB": [8.1, 8.33, 8.44, 8.46, 8.45, 8.48],
+    "idle": {
+      "seconds": 20.0029,
+      "mainThreadPercent": 0.1733,
+      "framesBefore": 108794,
+      "framesAfter": 108794
+    }
+  }
+}

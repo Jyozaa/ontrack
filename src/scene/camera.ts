@@ -16,4 +16,5 @@ export const depthRates = {
   peaks: 0.48,
   hills: 1.02,
   shore: 2.1,
+  near: 3.15,
 } as const;

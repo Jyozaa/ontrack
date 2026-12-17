@@ -23,6 +23,11 @@ export function drawWeather(
     ctx.globalAlpha = 1;
   }
   if (a.wetness < 0.025) return;
+  if (open) {
+    const pane = new Path2D();
+    pane.rect(0, 0, width, 249);
+    ctx.clip(pane);
+  }
   for (let i = 0; i < width / 9; i++) {
     const x = pixel(hash(i, 218, seed) * width);
     const phase = (t * (0.013 + hash(i, 229, seed) * 0.008) + hash(i, 309, seed)) % 1;
@@ -31,7 +36,7 @@ export function drawWeather(
     const running = motion && phase > 0.73;
     const fall = running ? (phase - 0.73) / 0.27 : 0;
     const y = pixel((resting + fall * HEIGHT * 0.8) % HEIGHT);
-    if (open && y > HEIGHT * 0.79) continue;
+    if (open && y > 249) continue;
     const tall = running ? 4 + fall * 8 : 2 + hash(i, 12, seed) * 2;
     ctx.globalAlpha = a.wetness * 0.24;
     ctx.fillStyle = '#354f61';

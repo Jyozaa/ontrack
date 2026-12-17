@@ -5,7 +5,7 @@ import { drawWeather } from './weather';
 import { Scenery } from './scenery';
 import { preferences } from '../state/preferences';
 import { audio } from '../audio/mixer';
-import { HEIGHT, trainSpeed } from '../world/generation';
+import { trainSpeed } from '../world/generation';
 import { displaySize } from './camera';
 export interface EngineStats {
   birds: number;
@@ -66,6 +66,9 @@ export class JourneyEngine {
   private interval = 0;
   private frames = 0;
   private width = 1;
+  private resizePending = false;
+  private slowIntervals = 0;
+  private balancedLimit = Infinity;
   private idleTimer = 0;
   private renderedFrames = 0;
   private idle = false;
@@ -79,7 +82,10 @@ export class JourneyEngine {
     this.ctx = ctx;
 
     this.canvas.setAttribute('role', 'img');
-    this.canvas.setAttribute('aria-label', 'An alpine lake seen from a train window');
+    this.canvas.setAttribute(
+      'aria-label',
+      'The alpine countryside seen from a vintage train compartment',
+    );
     host.append(this.canvas);
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(host);
@@ -110,24 +116,25 @@ export class JourneyEngine {
       };
   }
   private resized = () => this.resize();
-  private resize() {
+  private resize(wake = true) {
     const w = this.host.clientWidth,
       h = this.host.clientHeight;
     if (!w || !h) return;
-    this.width = Math.min(3000, Math.max(1, Math.round((w / h) * HEIGHT)));
     const target = displaySize(
       w,
       h,
-      devicePixelRatio,
+      preferences.get().quality === 'balanced'
+        ? Math.min(devicePixelRatio, Math.max(1, this.balancedLimit / h))
+        : devicePixelRatio,
       this.scenery.waterMode === 'canvas-water' ? 'low' : preferences.get().quality,
     );
+    this.width = target.width / target.scale;
     if (target.width === this.canvas.width && target.height === this.canvas.height) return;
     this.canvas.width = target.width;
     this.canvas.height = target.height;
-    this.width = target.width / target.scale;
     this.ctx.setTransform(target.scale, 0, 0, target.scale, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
-    this.wake();
+    if (wake) this.wake();
   }
   private wake = () => {
     clearTimeout(this.idleTimer);
@@ -149,6 +156,8 @@ export class JourneyEngine {
       p.speed === 0 &&
       p.timeMode === 'fixed' &&
       diff < 0.0001 &&
+      Math.abs(a.morning - target.morning) < 0.0001 &&
+      Math.abs(a.golden - target.golden) < 0.0001 &&
       Math.abs(a.rain - target.rain) < 0.0001 &&
       Math.abs(a.cloud - target.cloud) < 0.0001 &&
       Math.abs(a.fogAmount - target.fog) < 0.0001 &&
@@ -205,6 +214,10 @@ export class JourneyEngine {
   };
   private frame = (now: number) => {
     if (document.hidden || this.disposed || !this.ready) return;
+    if (this.resizePending) {
+      this.resizePending = false;
+      this.resize(false);
+    }
     const raw = this.last ? (now - this.last) / 1000 : 1 / 60;
     const dt = Math.min(0.1, raw);
     const p = preferences.get();
@@ -225,7 +238,8 @@ export class JourneyEngine {
     );
     const sway =
       p.carriageMotion && !p.reducedMotion && this.speed > 0
-        ? Math.sin(this.elapsed * 0.76) * Math.min(0.18, this.speed / 80)
+        ? (Math.sin(this.elapsed * 0.76) + 0.22 * Math.sin(this.elapsed * 1.8)) *
+          Math.min(1.05, this.speed / 8)
         : 0;
     if (this.atmosphere.rain > 0.025 || this.atmosphere.wetness > 0.025) {
       this.ctx.save();
@@ -233,7 +247,7 @@ export class JourneyEngine {
       drawWeather(
         this.ctx,
         this.width,
-        this.elapsed,
+        p.reducedMotion ? 0 : this.elapsed,
         p.seed,
         this.atmosphere,
         !p.reducedMotion,
@@ -244,7 +258,18 @@ export class JourneyEngine {
     // Cloud cover mutes the daylight on the sill and upholstery.
     const { cloud, night } = this.atmosphere;
     const shade = night + (1 - night) * Math.max(0, cloud - 0.12) * 0.34;
-    this.carriage.draw(this.ctx, this.width, shade, p.readingLight, sway, p.windowOpen);
+    this.carriage.draw(
+      this.ctx,
+      this.width,
+      shade,
+      p.readingLight,
+      sway,
+      p.windowOpen,
+      p.reducedMotion ? 0 : this.elapsed,
+      this.atmosphere.golden * (1 - cloud),
+      this.atmosphere.morning * (1 - cloud),
+      this.position,
+    );
 
     this.renderedFrames++;
     this.frames++;
@@ -278,11 +303,28 @@ export class JourneyEngine {
         fps: Math.round(this.frames / this.interval),
         frameMs: +((1000 * this.interval) / this.frames).toFixed(2),
       };
+      // On slower compositors at Retina sizes the full landscape copy into
+      // WebGL can dominate a frame. Step down once, retaining two samples per
+      // painted pixel. High quality always keeps the chosen display ratio.
+      if (
+        p.quality === 'balanced' &&
+        this.canvas.height > 1350 &&
+        this.interval >= 1 &&
+        !p.reducedMotion
+      ) {
+        this.slowIntervals = this.lastStats.frameMs > 31 ? this.slowIntervals + 1 : 0;
+        if (this.slowIntervals === 3) {
+          this.balancedLimit = 1200;
+          this.resizePending = true;
+        }
+      }
       this.onStats(this.lastStats);
       this.frames = 0;
       this.interval = 0;
       audio.setEnvironment({
         speed: this.speed / 20,
+        lake: this.scenery.waterExposure,
+        birds: this.scenery.birdCount,
         night: a.night,
         rain: a.rain,
         windowOpen: p.windowOpen,

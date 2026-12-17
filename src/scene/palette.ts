@@ -7,7 +7,14 @@ export function nightColour(
 ) {
   if (material === 'fabric') return [r * 0.54 + 7, g * 0.51 + 5, b * 0.62 + 9];
   if (material === 'brass') return [r * 0.66 + 4, g * 0.57 + 5, b * 0.56 + 8];
-  if (material === 'wood') return [r * 0.49 + 8, g * 0.49 + 6, b * 0.42 + r * 0.08 + 11];
+  if (material === 'wood') {
+    const glow = Math.max(0, Math.min(1, (r - 148) / 90)) * Math.min(1, g / 110);
+    return [
+      r * (0.58 + 0.43 * glow) + 6,
+      g * (0.49 + 0.42 * glow) + 6,
+      b * (0.47 + 0.25 * glow) + 15,
+    ];
+  }
   if (material === 'cloud') {
     const rim = Math.max(0, (r - 207) / 48);
     return [r * 0.14 + 5 + rim * 36, g * 0.2 + 10 + rim * 35, b * 0.31 + 13 + rim * 33];

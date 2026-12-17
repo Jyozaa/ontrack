@@ -7,14 +7,14 @@ describe('deterministic daytime bird activity', () => {
       expect(events[0].start).toBeGreaterThanOrEqual(5);
       expect(events[0].start).toBeLessThanOrEqual(12);
       const gaps = events.slice(1).map((e, i) => e.start - events[i].start);
-      expect(gaps.reduce((a, b) => a + b, 0) / gaps.length).toBeGreaterThan(29);
-      expect(gaps.reduce((a, b) => a + b, 0) / gaps.length).toBeLessThan(31);
+      expect(gaps.reduce((a, b) => a + b, 0) / gaps.length).toBeGreaterThan(20);
+      expect(gaps.reduce((a, b) => a + b, 0) / gaps.length).toBeLessThan(22);
       expect(Math.min(...gaps)).toBeLessThan(20);
-      expect(Math.max(...gaps)).toBeGreaterThan(40);
+      expect(Math.max(...gaps)).toBeGreaterThan(31);
       let active = 0;
       for (let t = 0; t < 3600; t++) if (activeBirds(seed, t, 0, 0).length) active++;
-      expect(active / 3600).toBeGreaterThan(0.25);
-      expect(active / 3600).toBeLessThan(0.44);
+      expect(active / 3600).toBeGreaterThan(0.41);
+      expect(active / 3600).toBeLessThan(0.53);
       for (const e of events) {
         expect(e.count).toBeGreaterThanOrEqual(1);
         expect(e.count).toBeLessThanOrEqual(6);

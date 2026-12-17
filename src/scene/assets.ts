@@ -139,7 +139,8 @@ export class AssetLibrary {
                 image.data[i],
                 image.data[i + 1],
                 image.data[i + 2],
-                name.startsWith('wood-')
+                name.startsWith('wood-') ||
+                  ['cup', 'table', 'journal', 'print', 'scarf', 'pillow'].includes(name)
                   ? 'wood'
                   : name.startsWith('seat-')
                     ? 'fabric'

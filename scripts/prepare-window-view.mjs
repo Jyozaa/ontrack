@@ -1,3 +1,4 @@
+import { prepareVintage, taper } from './prepare-vintage.mjs';
 import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import { preparePlants } from './prepare-refinement-assets.mjs';
@@ -16,11 +17,7 @@ async function exportArt(name, input, width, height, threshold = 182) {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  const furniture = name.startsWith('seat-'),
-    wall = name === 'wood-reveal';
   for (let i = 0; i < data.length; i += 4) {
-    const x = ((i / 4) % info.width) / info.width,
-      y = Math.floor(i / 4 / info.width) / info.height;
     if (data[i + 3] < threshold) {
       data.fill(0, i, i + 4);
       continue;
@@ -29,26 +26,12 @@ async function exportArt(name, input, width, height, threshold = 182) {
     const r = data[i],
       g = data[i + 1],
       b = data[i + 2];
-    if (wall) {
-      // Diffuse walnut highlights, deeper below the projecting sill.
-      const contact =
-        1 -
-        0.09 * Math.min(1, Math.max(0, (y - 0.709) * 30)) -
-        0.22 * Math.exp(-Math.abs(y - 0.733) * 96);
-      const light = (0.97 - 0.15 * Math.max(0, (r - 154) / 101)) * contact;
-      data[i] = clamp(9 + light * r * 0.89);
-      data[i + 1] = clamp(9 + light * g * 0.98);
-      data[i + 2] = clamp(10 + light * (b * 0.92 + g * 0.1));
-    } else if (furniture) {
-      // Occlusion on the side away from the afternoon sun. Keep the
-      // seams, but remove the sun patch on the cushion in the shade.
-      const back = Math.max(0, 1 - y * 2);
-      const beam = Math.max(0, 1 - Math.abs(y + 0.14 * x - 0.59) * 11);
-      const light = name === 'seat-shade' ? 0.88 - 0.12 * x - 0.21 * beam - 0.08 * back : 1;
-      const velvet = g < r * 0.48;
-      data[i] = clamp(9 + r * light * (velvet ? 0.87 : 0.86));
-      data[i + 1] = clamp(10 + g * light * 0.86 + r * 0.074);
-      data[i + 2] = clamp(9 + b * light * 0.91 + r * 0.025);
+    if (name.startsWith('slope-') && b > r) {
+      // Deep conifer shade retains a blue component but never turns sky blue.
+      const weight = Math.min(1, Math.max(0, (b - r) / 74));
+      data[i] = clamp(r + weight * (g * 0.21 + 3));
+      data[i + 1] = clamp(g - weight * (g * 0.13));
+      data[i + 2] = clamp(b - weight * (b * 0.46));
     } else if (g > b && g > r) {
       data[i] = clamp(r * 0.92 + 8);
       data[i + 1] = clamp(g * 0.94 + 5);
@@ -63,30 +46,21 @@ async function exportArt(name, input, width, height, threshold = 182) {
       while (first < info.height && !data[offset(first) + 3]) first++;
       for (let y = first + 1; y < info.height; y++) {
         const j = offset(y);
-        if (!data[j + 3]) data.copy(data, j, j - 4, j);
+        if (!data[j + 3]) data.copy(data, j, j - info.width * 4, j - info.width * 4 + 4);
       }
     }
+    taper(data, info);
   }
   const image = sharp(data, { raw: info });
-  if (wall || furniture)
-    image.extend({ top: 3, bottom: 3, left: 3, right: 3, background: '#00000000' });
   // Quantise locally, with no diffusion across adjoining colour planes.
   await image
-    .png({ palette: name !== 'overcast', colours: wall ? 80 : furniture ? 56 : 96, dither: 0 })
+    .png({ palette: name !== 'overcast', colours: 96, dither: 0 })
     .toFile(output + '/' + name + '.png');
 }
 
 await preparePlants(output);
 await prepareFittings(output);
-await exportArt('wood-reveal', sheet('walnut'), 960, 600, 134);
-for (const name of ['seat-russet', 'seat-shade'])
-  await exportArt(
-    name,
-    sheet('sofa').extract({ left: 164, top: 111, width: 930, height: 1070 }),
-    266,
-    282,
-    157,
-  );
+await prepareVintage(output);
 for (const [file, names, cuts, width] of [
   ['summits', ['ridge', 'massif', 'glacier'], [28, 230, 492, 685], 1140],
   ['passes', ['green-1', 'crags', 'green-2'], [0, 300, 565, 854], 1072],

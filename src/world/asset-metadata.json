@@ -6,6 +6,13 @@
     "anchorX": 0.1389,
     "footWidth": 0.0278
   },
+  "angler": {
+    "width": 31,
+    "height": 49,
+    "contacts": [],
+    "anchorX": 0.5407,
+    "footWidth": 0.9355
+  },
   "bank-1": {
     "width": 110,
     "height": 54,
@@ -34,6 +41,13 @@
     "anchorX": 0.3683,
     "footWidth": 0.9727
   },
+  "barn": {
+    "width": 116,
+    "height": 68,
+    "contacts": [],
+    "anchorX": 0.4965,
+    "footWidth": 0.8966
+  },
   "bird-flight": {
     "width": 80,
     "height": 12,
@@ -55,6 +69,20 @@
     "anchorX": 0.5,
     "footWidth": 1
   },
+  "bridge": {
+    "width": 119,
+    "height": 41,
+    "contacts": [],
+    "anchorX": 0.4694,
+    "footWidth": 0.958
+  },
+  "bush": {
+    "width": 57,
+    "height": 43,
+    "contacts": [],
+    "anchorX": 0.5338,
+    "footWidth": 0.6491
+  },
   "buttercups": {
     "width": 36,
     "height": 34,
@@ -62,12 +90,40 @@
     "anchorX": 0.2639,
     "footWidth": 0.1667
   },
+  "butterfly": {
+    "width": 26,
+    "height": 16,
+    "contacts": [],
+    "anchorX": 0.4808,
+    "footWidth": 0.6154
+  },
+  "chalet": {
+    "width": 103,
+    "height": 64,
+    "contacts": [],
+    "anchorX": 0.4951,
+    "footWidth": 0.8641
+  },
+  "chapel": {
+    "width": 70,
+    "height": 89,
+    "contacts": [],
+    "anchorX": 0.4969,
+    "footWidth": 0.9143
+  },
   "cloud-1": {
     "width": 370,
     "height": 308,
     "contacts": [],
     "anchorX": 0.507,
     "footWidth": 0.3595
+  },
+  "cloud-10": {
+    "width": 335,
+    "height": 72,
+    "contacts": [],
+    "anchorX": 0.6673,
+    "footWidth": 0.6716
   },
   "cloud-2": {
     "width": 370,
@@ -104,12 +160,47 @@
     "anchorX": 0.5,
     "footWidth": 1
   },
+  "cloud-7": {
+    "width": 383,
+    "height": 242,
+    "contacts": [],
+    "anchorX": 0.4755,
+    "footWidth": 0.9295
+  },
+  "cloud-8": {
+    "width": 346,
+    "height": 103,
+    "contacts": [],
+    "anchorX": 0.5623,
+    "footWidth": 0.448
+  },
+  "cloud-9": {
+    "width": 374,
+    "height": 194,
+    "contacts": [],
+    "anchorX": 0.4868,
+    "footWidth": 0.8449
+  },
+  "cottage": {
+    "width": 102,
+    "height": 64,
+    "contacts": [],
+    "anchorX": 0.4892,
+    "footWidth": 0.8529
+  },
   "crags": {
     "width": 1072,
     "height": 160,
     "contacts": [],
-    "anchorX": 0.5012,
+    "anchorX": 0.5021,
     "footWidth": 0.9748
+  },
+  "cup": {
+    "width": 54,
+    "height": 50,
+    "contacts": [],
+    "anchorX": 0.3766,
+    "footWidth": 0.463
   },
   "daisies": {
     "width": 36,
@@ -118,12 +209,26 @@
     "anchorX": 0.3472,
     "footWidth": 0.0556
   },
+  "fence": {
+    "width": 94,
+    "height": 23,
+    "contacts": [],
+    "anchorX": 0.4876,
+    "footWidth": 0.9574
+  },
   "fern": {
     "width": 46,
     "height": 38,
     "contacts": [],
     "anchorX": 0.3569,
     "footWidth": 0.6739
+  },
+  "fields": {
+    "width": 1008,
+    "height": 86,
+    "contacts": [],
+    "anchorX": 0.4995,
+    "footWidth": 1
   },
   "fir-1": {
     "width": 110,
@@ -153,53 +258,123 @@
     "anchorX": 0.544,
     "footWidth": 0.1
   },
+  "forest": {
+    "width": 1160,
+    "height": 95,
+    "contacts": [],
+    "anchorX": 0.4994,
+    "footWidth": 1
+  },
   "glacier": {
     "width": 1140,
     "height": 101,
     "contacts": [],
-    "anchorX": 0.4994,
+    "anchorX": 0.4995,
     "footWidth": 0.9658
   },
   "green-1": {
     "width": 1072,
     "height": 181,
     "contacts": [],
-    "anchorX": 0.4954,
+    "anchorX": 0.4942,
     "footWidth": 0.9674
   },
   "green-2": {
     "width": 1072,
     "height": 175,
     "contacts": [],
-    "anchorX": 0.497,
+    "anchorX": 0.4952,
     "footWidth": 0.9757
+  },
+  "hedge": {
+    "width": 951,
+    "height": 88,
+    "contacts": [],
+    "anchorX": 0.4995,
+    "footWidth": 1
+  },
+  "hen": {
+    "width": 36,
+    "height": 17,
+    "contacts": [],
+    "anchorX": 0.4722,
+    "footWidth": 0.75
+  },
+  "inn": {
+    "width": 111,
+    "height": 70,
+    "contacts": [],
+    "anchorX": 0.4676,
+    "footWidth": 0.8559
+  },
+  "journal": {
+    "width": 100,
+    "height": 55,
+    "contacts": [],
+    "anchorX": 0.471,
+    "footWidth": 0.63
+  },
+  "limestone": {
+    "width": 1240,
+    "height": 106,
+    "contacts": [],
+    "anchorX": 0.5022,
+    "footWidth": 1
+  },
+  "lodge": {
+    "width": 106,
+    "height": 68,
+    "contacts": [],
+    "anchorX": 0.5227,
+    "footWidth": 0.7547
+  },
+  "lupine": {
+    "width": 45,
+    "height": 42,
+    "contacts": [],
+    "anchorX": 0.4947,
+    "footWidth": 0.7333
+  },
+  "mallard": {
+    "width": 38,
+    "height": 19,
+    "contacts": [],
+    "anchorX": 0.4538,
+    "footWidth": 0.7632
   },
   "massif": {
     "width": 1140,
     "height": 138,
     "contacts": [],
-    "anchorX": 0.5,
-    "footWidth": 1
+    "anchorX": 0.5033,
+    "footWidth": 0.9693
   },
   "meadow-bank": {
     "width": 880,
     "height": 87,
     "contacts": [],
-    "anchorX": 0.5659,
+    "anchorX": 0.4987,
     "footWidth": 0.9727
   },
   "meadow-valley": {
     "width": 880,
     "height": 83,
     "contacts": [],
-    "anchorX": 0.5989,
-    "footWidth": 0.8852
+    "anchorX": 0.4995,
+    "footWidth": 0.9795
   },
   "meadow-wood": {
     "width": 880,
     "height": 103,
     "contacts": [],
-    "anchorX": 0.5,
+    "anchorX": 0.5078,
+    "footWidth": 0.975
+  },
+  "orchard": {
+    "width": 970,
+    "height": 93,
+    "contacts": [],
+    "anchorX": 0.4998,
     "footWidth": 1
   },
   "overcast": {
@@ -208,6 +383,34 @@
     "contacts": [],
     "anchorX": 0.4996,
     "footWidth": 1
+  },
+  "oxeye": {
+    "width": 45,
+    "height": 34,
+    "contacts": [],
+    "anchorX": 0.4647,
+    "footWidth": 0.7778
+  },
+  "pier": {
+    "width": 95,
+    "height": 39,
+    "contacts": [],
+    "anchorX": 0.3125,
+    "footWidth": 0.2632
+  },
+  "pillow": {
+    "width": 90,
+    "height": 77,
+    "contacts": [],
+    "anchorX": 0.6893,
+    "footWidth": 0.9111
+  },
+  "print": {
+    "width": 57,
+    "height": 74,
+    "contacts": [],
+    "anchorX": 0.4912,
+    "footWidth": 0.9649
   },
   "reeds": {
     "width": 46,
@@ -220,42 +423,56 @@
     "width": 1140,
     "height": 106,
     "contacts": [],
-    "anchorX": 0.5,
-    "footWidth": 1
+    "anchorX": 0.5007,
+    "footWidth": 0.9737
+  },
+  "rush": {
+    "width": 44,
+    "height": 47,
+    "contacts": [],
+    "anchorX": 0.4832,
+    "footWidth": 0.6136
+  },
+  "scarf": {
+    "width": 93,
+    "height": 72,
+    "contacts": [],
+    "anchorX": 0.3263,
+    "footWidth": 0.3118
   },
   "seat-russet": {
-    "width": 272,
-    "height": 288,
+    "width": 172,
+    "height": 188,
     "contacts": [],
-    "anchorX": 0.4253,
-    "footWidth": 0.8235
+    "anchorX": 0.503,
+    "footWidth": 0.7965
   },
   "seat-shade": {
-    "width": 272,
-    "height": 288,
+    "width": 172,
+    "height": 188,
     "contacts": [],
-    "anchorX": 0.4253,
-    "footWidth": 0.8235
+    "anchorX": 0.503,
+    "footWidth": 0.7965
   },
   "slope-1": {
     "width": 1024,
     "height": 105,
     "contacts": [],
-    "anchorX": 0.5,
-    "footWidth": 1
+    "anchorX": 0.497,
+    "footWidth": 0.9824
   },
   "slope-2": {
     "width": 1024,
     "height": 118,
     "contacts": [],
-    "anchorX": 0.5,
-    "footWidth": 1
+    "anchorX": 0.5015,
+    "footWidth": 0.9795
   },
   "slope-3": {
     "width": 1024,
     "height": 97,
     "contacts": [],
-    "anchorX": 0.499,
+    "anchorX": 0.4986,
     "footWidth": 0.9844
   },
   "spruce-1": {
@@ -285,6 +502,13 @@
     "contacts": [],
     "anchorX": 0.4378,
     "footWidth": 0.6
+  },
+  "table": {
+    "width": 356,
+    "height": 215,
+    "contacts": [],
+    "anchorX": 0.4947,
+    "footWidth": 0.368
   },
   "terrain-1": {
     "width": 426,
@@ -713,6 +937,41 @@
     ],
     "anchorX": 0.4849,
     "footWidth": 0.885
+  },
+  "trout": {
+    "width": 45,
+    "height": 18,
+    "contacts": [],
+    "anchorX": 0.4413,
+    "footWidth": 0.2667
+  },
+  "verge": {
+    "width": 870,
+    "height": 90,
+    "contacts": [],
+    "anchorX": 0.4994,
+    "footWidth": 1
+  },
+  "walk-a": {
+    "width": 37,
+    "height": 63,
+    "contacts": [],
+    "anchorX": 0.4761,
+    "footWidth": 1
+  },
+  "walk-b": {
+    "width": 22,
+    "height": 64,
+    "contacts": [],
+    "anchorX": 0.5187,
+    "footWidth": 0.5909
+  },
+  "walk-c": {
+    "width": 37,
+    "height": 59,
+    "contacts": [],
+    "anchorX": 0.4869,
+    "footWidth": 1
   },
   "wildflowers": {
     "width": 36,

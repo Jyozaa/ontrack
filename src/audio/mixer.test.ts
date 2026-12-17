@@ -46,6 +46,7 @@ class Context {
   destination = new Node();
   onstatechange: (() => void) | null = null;
   sources: Node[] = [];
+  gains: Node[] = [];
   constructor() {
     Context.instances.push(this);
   }
@@ -63,7 +64,9 @@ class Context {
   });
   decodeAudioData = vi.fn(async () => this.createBuffer());
   createGain() {
-    return new Node();
+    const gain = new Node();
+    this.gains.push(gain);
+    return gain;
   }
   createDynamicsCompressor() {
     return new Node();
@@ -115,7 +118,7 @@ describe('independent ambient mixer', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
     await mixer.enable();
     expect(fetch).toHaveBeenCalledTimes(2);
-    expect(Context.instances[0].sources).toHaveLength(5); // two recordings, wheels, rain, wind
+    expect(Context.instances[0].sources).toHaveLength(6); // two recordings, wheels, rain, wind, water
     await mixer.dispose();
   });
   it('retains independent layer preferences and clamps input', async () => {
@@ -197,8 +200,41 @@ describe('coherent environment and seamless synthesis', () => {
     expect(environmentalGain('rain', { ...day, rain: 0 })).toBe(0);
     expect(environmentalGain('rain', { ...day, rain: 1 })).toBe(1);
   });
+  it('fades water with the lake and responds to wildlife and wind without adding sources', async () => {
+    const day = { speed: 0.5, rain: 0, night: 0, windowOpen: true };
+    expect(environmentalGain('nature', { ...day, birds: 4 })).toBeGreaterThan(
+      environmentalGain('nature', { ...day, birds: 0 }),
+    );
+    expect(environmentalGain('wind', { ...day, rain: 1 })).toBeGreaterThan(
+      environmentalGain('wind', day),
+    );
+    const mixer = new AmbientMixer();
+    await mixer.enable();
+    const context = Context.instances[0];
+    const initial = context.gains.map((node) => node.gain.value);
+    mixer.setEnvironment({ lake: 1 });
+    const raised = context.gains.filter((node, i) => node.gain.value > initial[i]);
+    expect(raised).toHaveLength(1);
+    mixer.setEnvironment({ lake: 0 });
+    expect(raised[0].gain.value).toBe(0);
+    mixer.setEnvironment({ lake: 0.5 });
+    expect(raised[0].gain.value).toBeGreaterThan(0);
+    expect(context.sources).toHaveLength(6);
+    mixer.setMuted(true);
+    expect(context.gains[0].gain.value).toBe(0);
+    await mixer.dispose();
+    expect(context.sources.every((source) => source.stopped)).toBe(true);
+  });
   it('produces deterministic, finite and bounded sound textures', () => {
-    for (const kind of ['rain', 'wind', 'cafe', 'typing', 'fireplace', 'wheels'] as const) {
+    for (const kind of [
+      'rain',
+      'water',
+      'wind',
+      'cafe',
+      'typing',
+      'fireplace',
+      'wheels',
+    ] as const) {
       const first = synthesize(kind, 100, 0);
       const second = synthesize(kind, 100, 0);
       expect(first).toEqual(second);

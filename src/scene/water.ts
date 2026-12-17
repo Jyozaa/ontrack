@@ -9,8 +9,8 @@ for (let y = 0; y < 128; y++)
       v = (y * Math.PI) / 64;
     const swell = Math.sin(u * 3 + Math.sin(v * 2) * 1.7) + 0.6 * Math.cos(2 * u + 3 * v);
     const chop =
-      Math.sin(u * 11 + v * 47 + Math.cos(6 * u + v * 29) * 2 + 3 * Math.sin(v * 11)) +
-      0.75 * Math.sin(7 * u - 53 * v + Math.sin(21 * u + v * 17) + 4 * Math.cos(v * 18));
+      Math.sin(u * 8 + v * 47 + Math.cos(6 * u + v * 29) * 2 + 3 * Math.sin(v * 11)) +
+      0.75 * Math.sin(5 * u - 53 * v + Math.sin(13 * u + v * 17) + 4 * Math.cos(v * 18));
     const i = (y * 512 + x) * 4;
     waves[i] = Math.round(127 + 72 * swell);
     waves[i + 1] = Math.round(127 + 71 * chop);
@@ -19,8 +19,8 @@ for (let y = 0; y < 128; y++)
   }
 
 function waterColour(night: number, cover: number, golden: number) {
-  return [25, 148, 193].map((v, i) => {
-    const day = v + cover * [56, -25, -53][i] + golden * [89, -7, -42][i];
+  return [30, 115, 167].map((v, i) => {
+    const day = v + cover * [48, -7, -39][i] + golden * [80, -1, -38][i];
     return day + night * ([14, 39, 67][i] - day);
   });
 }
@@ -52,19 +52,20 @@ void main(){
  vec3 z=texture2D(waves,(vec2(-x+floor(clock*5.),row+57.)+.5)/vec2(512.,128.)).rgb;
  float chop=w.g+z.g-1.;
  float distortion=min(1.,d*.055)*(1.+rain*.7);
- float dx=floor(chop*7.*distortion);
- float dy=floor((z.g-w.g)*6.*distortion);
+ float dx=floor(chop*5.*distortion);
+ float dy=floor((z.g-w.g)*4.*distortion);
  vec2 p=vec2(x+.5-origin+dx,edge-.5-d+dy);
  vec3 land=texture2D(picture,p*scale/size).rgb;
- float reflection=.54*exp(-d*.029)*(1.-rain*.44);
- float sheen=(w.r-.5)*.11+chop*(.044+.03*rain);
- float sparkle=(w.b*z.g+z.b*w.g)*(.32+.68*z.r);
+ float reflection=.62*exp(-d*.020)*(1.-rain*.44);
+ float sheen=(w.r-.5)*.088+chop*(.036+.044*rain);
+ float sparkle=(w.b*z.g+z.b*w.g)*(.08+.92*z.r*z.r);
  float light=exp(-abs(gl_FragCoord.x/size.x-.61)*16.);
- float glitter=sparkle*(.23+light*.53)*(1.-.6*cover);
- float value=sheen*(1.-night*.53)+glitter*(1.-night*.82);
+ float glitter=sparkle*(.15+light*.86)*(1.-.86*cover);
+ float value=sheen*(1.-night*.53)+glitter*(1.-night*.59);
  value+=.078*exp(-d*.43);
  vec3 tint=mix(vec3(.81,1.,1.),vec3(1.,.66,.31),golden);
- gl_FragColor=vec4(mix(deep,land,reflection)+value*tint,1.);
+ vec3 shallows=deep+vec3(.052,.208,.076)*exp(-d*.016)*(1.-night*.89)*(1.-cover*.74)*(1.-golden*.83);
+ gl_FragColor=vec4(mix(shallows,land,reflection)+value*tint,1.);
 }`;
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
@@ -317,11 +318,15 @@ export class Lake {
     const result = (this.pixels ??= paint.createImageData(w, h));
     const data = result.data;
     const tint = [0.81 + 0.19 * golden, 1 - 0.34 * golden, 1 - 0.69 * golden];
+    const shallowTint = [0.052, 0.208, 0.076].map(
+      (c) => c * 255 * (1 - night * 0.89) * (1 - cover * 0.74) * (1 - golden * 0.83),
+    );
     for (let x = 0; x < w; x++) {
       const edge = (this.shoreData[x * 4] * 256 + this.shoreData[x * 4 + 1]) / 32;
       const light = Math.exp(-Math.abs(((x + start + 0.5) * scale) / source.width - 0.61) * 16);
       let i = x * 4,
-        fade = 0.54 * (1 - rain * 0.44),
+        shoal = 1,
+        fade = 0.62 * (1 - rain * 0.44),
         lip = 0.078;
       for (let y = top; y < top + h; y++, i += 4 * w) {
         const d = y - edge;
@@ -335,21 +340,25 @@ export class Lake {
           cross = waves[k + 1] / 255;
         const chop = wave + cross - 1;
         const strength = Math.min(1, d * 0.055) * (1 + rain * 0.7);
-        const sx = Math.min(w - 3, Math.max(2, x + Math.floor(chop * 7 * strength)));
-        const sy = Math.max(0, edge - 192 - d + Math.floor((cross - wave) * 6 * strength));
+        const sx = Math.min(w - 3, Math.max(2, x + Math.floor(chop * 5 * strength)));
+        const sy = Math.max(0, edge - 192 - d + Math.floor((cross - wave) * 4 * strength));
         const sample = (sy * w + sx) * 4;
         const glint =
           (waves[j + 2] * cross + waves[k + 2] * wave) *
-          (0.32 + (0.68 * waves[k]) / 255) *
-          (0.23 + light * 0.53) *
-          (1 - 0.6 * cover);
-        const sheen = (waves[j] / 255 - 0.5) * 0.11 + chop * (0.044 + 0.03 * rain);
-        const value = 255 * (sheen * (1 - night * 0.53) + lip) + glint * (1 - night * 0.82);
+          (0.08 + 0.92 * (waves[k] / 255) ** 2) *
+          (0.15 + light * 0.86) *
+          (1 - 0.86 * cover);
+        const sheen = (waves[j] / 255 - 0.5) * 0.088 + chop * (0.036 + 0.044 * rain);
+        const value = 255 * (sheen * (1 - night * 0.53) + lip) + glint * (1 - night * 0.59);
         for (let channel = 0; channel < 3; channel++)
           data[i + channel] =
-            deep[channel] + (land[sample + channel] - deep[channel]) * fade + value * tint[channel];
+            deep[channel] +
+            (land[sample + channel] - deep[channel]) * fade +
+            shallowTint[channel] * shoal * (1 - fade) +
+            value * tint[channel];
         data[i + 3] = 255;
-        fade *= 0.9714165;
+        fade *= 0.98019867;
+        shoal *= 0.98412732;
         lip *= 0.650509;
       }
     }

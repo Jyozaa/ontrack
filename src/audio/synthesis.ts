@@ -1,5 +1,5 @@
 /** Original, deterministic sound textures. No third-party samples. */
-export type TextureKind = 'rain' | 'wind' | 'cafe' | 'typing' | 'fireplace' | 'wheels';
+export type TextureKind = 'water' | 'rain' | 'wind' | 'cafe' | 'typing' | 'fireplace' | 'wheels';
 
 export function randomStream(seed: number) {
   return () => {
@@ -38,6 +38,7 @@ export function synthesize(
   let event = 0;
   let next = rand() * sampleRate;
   const kindGain = {
+    water: 0.28,
     wind: 0.35,
     rain: 0.34,
     cafe: 0.2,
@@ -51,7 +52,10 @@ export function synthesize(
     pink = pink * 0.965 + white * 0.035;
     brown = brown * 0.9993 + white * 0.012;
     let value = 0;
-    if (kind === 'wind') {
+    if (kind === 'water') {
+      const swell = Math.sin(t * 2.06 + 0.64 * Math.sin(t * 1.2) + channel * 0.48);
+      value = (pink + 0.18 * white) * (0.37 + 0.51 * swell * swell) + 0.16 * brown;
+    } else if (kind === 'wind') {
       value =
         (pink * 0.85 + brown * 0.3) *
         (0.55 + Math.sin(t * 0.37) * 0.12 + Math.sin(t * 0.71) * 0.07);

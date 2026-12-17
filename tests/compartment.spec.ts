@@ -20,7 +20,7 @@ test('padded scenery cores match an unclipped region at fractional backing scale
       for (const seed of [17, 42]) {
         const scene = new Scenery(art);
         Object.assign(scene, { seed, scale });
-        for (const layer of ['mist', 'peaks', 'hills', 'shore']) {
+        for (const layer of ['mist', 'peaks', 'hills', 'shore', 'near']) {
           const index = 3,
             start = Math.round(index * 384 * scale),
             end = Math.round((index + 2) * 384 * scale);
@@ -36,9 +36,18 @@ test('padded scenery cores match an unclipped region at fractional backing scale
             actual = make();
           reference.setTransform(scale, 0, 0, scale, -start, 0);
           if (layer === 'shore') scene.bank(reference, index, false, 768);
+          else if (layer === 'near') scene.pasture(reference, index, false, 768);
           else scene.distant(reference, index, layer, false, 768);
           reference.setTransform(1, 0, 0, 1, 0, 0);
-          if (layer !== 'shore') {
+          // Foreground tiles stop below the last visible row.
+          if (layer === 'near')
+            reference.clearRect(
+              0,
+              Math.ceil(491 * scale),
+              reference.canvas.width,
+              reference.canvas.height,
+            );
+          if (layer !== 'shore' && layer !== 'near') {
             reference.globalCompositeOperation = 'source-atop';
             reference.globalAlpha = layer === 'mist' ? 0.29 : layer === 'peaks' ? 0.055 : 0.085;
             reference.fillStyle = '#78badc';
@@ -149,8 +158,8 @@ test('the compartment remains pixel-stationary while the landscape travels', asy
   await page.locator('.app:not(.is-loading)').waitFor();
   const signature = () =>
     page.locator('canvas').evaluate(async (c) => {
-      const top = Math.round(c.height * 0.82),
-        pixels = c.getContext('2d')!.getImageData(0, top, c.width, c.height - top).data;
+      const top = Math.round(c.height * 0.08),
+        pixels = c.getContext('2d')!.getImageData(0, 0, c.width, top).data;
       return [...new Uint8Array(await crypto.subtle.digest('SHA-256', pixels))]
         .map((v) => v.toString(16).padStart(2, '0'))
         .join('');
@@ -212,24 +221,25 @@ test('the upholstered backs sit on the outer edges and the cushions project inwa
     // Transparent parts of the sofa must leave the landscape visible.
     ctx.fillStyle = '#62b6cd';
     ctx.fillRect(0, 0, 960, 600);
+    train.setPlacements([]);
     train.draw(ctx, 960, 0, false, 0, false);
     const seats = ['seat-russet', 'seat-shade'].map((name) =>
       art
-        .raster(name, 266, 282, false, { left: 3, top: 3, width: 266, height: 282 })
+        .raster(name, 166, 182, false, { left: 3, top: 3, width: 166, height: 182 })
         .getContext('2d'),
     );
     const sample = (paint: CanvasRenderingContext2D, x: number, y: number) => [
       ...paint.getImageData(x, y, 1, 1).data,
     ];
     const probes = [
-      [62, 65],
-      [168, 65],
-      [168, 189],
+      [29, 33],
+      [116, 33],
+      [117, 121],
     ].map(([x, y]) => {
       const [left, right] = seats.map((seat) => sample(seat, x, y));
       const match = (at: number, source: number[]) =>
-        sample(ctx, at, 334 + y).every((v, i) => source[i] === v);
-      return [left[3], match(x - 19, left), match(959 - (x - 19), right), left[0] !== right[0]];
+        sample(ctx, at, 426 + y).every((v, i) => source[i] === v);
+      return [left[3], match(x - 18, left), match(959 - (x - 18), right), left[0] !== right[0]];
     });
     train.dispose();
     art.dispose();
@@ -269,12 +279,14 @@ test('daylight catches the left return and the rain mask follows the new opening
       c.width = width;
       c.height = height;
       train.draw(ctx, width, 0, false, 0, false);
-      const x = Math.round(Math.min((35 * height) / 600, 0.062 * width)),
+      const x = Math.round(Math.min((49 * height) / 600, 0.061 * width)),
         y = Math.round(height * 0.42);
       const sample = (x: number, y: number) => ctx.getImageData(x, y, 1, 1).data;
       const left = sample(x, y),
         right = sample(width - 1 - x, y);
-      const frame = ctx.getImageData(0, 0, width, height).data;
+      // The steam above the mug is translucent and can drift across glass.
+      // Check the opaque furnishings before those particles are drawn.
+      const frame = train.buffer.getImageData(0, Math.ceil(height / 300), width, height).data;
       ctx.clearRect(0, 0, width, height);
       ctx.save();
       train.clipWindow(ctx, 0);
@@ -319,7 +331,7 @@ test('portrait shows the same ridges, tree line and sky as the centre of a wider
   await page.locator('.app:not(.is-loading)').waitFor();
   const view = () =>
     page.locator('canvas').evaluate(async (c) => {
-      const strip = c.getContext('2d')!.getImageData(c.width / 2 - 115, 105, 230, 212);
+      const strip = c.getContext('2d')!.getImageData(c.width / 2 - 115, 154, 230, 180);
       return [...new Uint8Array(await crypto.subtle.digest('SHA-256', strip.data))];
     });
   const landscape = await view();
@@ -384,4 +396,121 @@ test('rain changes the lake and twilight stays continuous in software and native
   expect(results.sunset).toBeLessThan(1);
   for (const error of [results.dayError, results.rainError, results.nightError])
     expect(error).toBeLessThan(2);
+});
+test('glass beads stay on the upper pane after opening and clear the whole lower view', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  const pairs = await page.evaluate(async () => {
+    const weather = '/src/scene/weather.ts',
+      assets = '/src/scene/assets.ts',
+      carriage = '/src/scene/carriage.ts';
+    const { drawWeather } = await import(weather),
+      { AssetLibrary } = await import(assets),
+      { Carriage } = await import(carriage);
+    const art = new AssetLibrary();
+    await art.load(() => {});
+    const train = new Carriage(art);
+    const result = [];
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    for (const [w, h] of [
+      [960, 600],
+      [1170, 2532],
+      [1708, 960],
+    ]) {
+      canvas.width = w;
+      canvas.height = h;
+      const unit = h / 600;
+      for (const open of [false, true]) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        ctx.scale(unit, unit);
+        train.clipWindow(ctx, 0);
+        drawWeather(ctx, w / unit, 0, 42, { rain: 0, wetness: 1 }, false, open);
+        ctx.restore();
+        const d = ctx.getImageData(0, 0, w, h).data;
+        let above = 0,
+          below = 0;
+        for (let i = 3; i < d.length; i += 4)
+          if (d[i]) {
+            if (Math.floor(i / 4 / w) > 251 * unit) below++;
+            else above++;
+          }
+        result.push({ open, above, below });
+      }
+    }
+    train.dispose();
+    art.dispose();
+    return result;
+  });
+  for (const { open, above, below } of pairs) {
+    expect(above).toBeGreaterThan(0);
+    if (open) expect(below).toBe(0);
+    else expect(below).toBeGreaterThan(0);
+  }
+});
+
+test('repositioning a possession updates the render and preserves the carriage', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('.app:not(.is-loading)').waitFor();
+  const result = await page.evaluate(async () => {
+    const assets = '/src/scene/assets.ts',
+      carriage = '/src/scene/carriage.ts',
+      objects = '/src/scene/possessions.ts';
+    const { AssetLibrary } = await import(assets),
+      { Carriage } = await import(carriage),
+      { defaults } = await import(objects);
+    const art = new AssetLibrary();
+    await art.load(() => {});
+    const train = new Carriage(art);
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    // Match the engine when comparing the animated fabric at identical times.
+    ctx.imageSmoothingEnabled = false;
+    const render = (t: number) => {
+      ctx.clearRect(0, 0, 960, 600);
+      train.draw(ctx, 960, 0, false, 0, true, t);
+      return ctx.getImageData(0, 0, 960, 600).data;
+    };
+    const original = render(2);
+    const later = render(4);
+    train.setPlacements([{ ...defaults[0], surface: 'right' }, defaults[2], defaults[3]]);
+    const moved = render(2);
+    train.setPlacements(defaults);
+    const restored = render(2);
+    const diff = (a: Uint8ClampedArray, x: number, y: number, w: number, h: number) => {
+      let d = 0;
+      for (let j = y; j < y + h; j++)
+        for (let i = x; i < x + w; i++) {
+          const k = (j * 960 + i) * 4;
+          if (
+            a[k] !== original[k] ||
+            a[k + 1] !== original[k + 1] ||
+            a[k + 2] !== original[k + 2] ||
+            a[k + 3] !== original[k + 3]
+          )
+            d++;
+        }
+      return d;
+    };
+    train.dispose();
+    art.dispose();
+    return [
+      diff(later, 350, 426, 52, 78),
+      diff(later, 812, 514, 142, 85),
+      diff(moved, 0, 400, 170, 200),
+      diff(moved, 0, 0, 960, 405),
+      diff(restored, 0, 0, 960, 600),
+    ];
+  });
+  expect(result[0]).toBeGreaterThan(0);
+  expect(result[1]).toBeGreaterThan(0);
+  expect(result[2]).toBeGreaterThan(500);
+  expect(result.slice(3)).toEqual([0, 0]);
 });

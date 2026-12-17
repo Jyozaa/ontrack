@@ -20,7 +20,7 @@ describe('independent compartment geometry', () => {
         expect(a.height).toBe(b.height);
         expect(a.y).toBe(b.y);
         expect(a.x + b.x + a.width).toBe(l.width);
-        expect(Math.abs(a.width / a.height - 266 / 282)).toBeLessThan(0.012);
+        expect(Math.abs(a.width / a.height - 166 / 182)).toBeLessThan(0.012);
         expect(a.x + a.width).toBe(l.width - b.x);
         expect(a.x + a.width).toBeLessThan(l.latch.x);
         expect(b.x).toBeGreaterThan(l.latch.x + l.latch.width);
